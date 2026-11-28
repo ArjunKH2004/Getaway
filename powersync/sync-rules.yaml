@@ -1,0 +1,46 @@
+# PowerSync sync rules: which rows each device downloads for offline use.
+# Paste into the PowerSync dashboard (or deploy with the PowerSync CLI).
+# Every synced row needs an `id` column; tables keyed by user_id alias it.
+#
+# Not synced on purpose: profile_private (UPI IDs, phone; fetched on demand
+# with the get_trip_payees RPC), purchases, push_tokens, consents, invites,
+# travel_times, notification_outbox.
+#
+# Check against the current PowerSync docs before deploying: PowerSync also
+# offers "Sync Streams", which can replace bucket definitions.
+
+bucket_definitions:
+  # The signed-in user's own rows.
+  me:
+    parameters: SELECT request.user_id() AS user_id
+    data:
+      - SELECT * FROM profiles WHERE id = bucket.user_id
+      - SELECT user_id AS id, * FROM user_entitlements WHERE user_id = bucket.user_id
+      - SELECT user_id AS id, * FROM notification_prefs WHERE user_id = bucket.user_id
+
+  # Each Travel Group the user belongs to: its members and its trips' headlines.
+  my_groups:
+    parameters: SELECT group_id FROM group_members WHERE user_id = request.user_id()
+    data:
+      - SELECT * FROM groups WHERE id = bucket.group_id
+      - SELECT * FROM group_members WHERE group_id = bucket.group_id
+      - SELECT * FROM trips WHERE group_id = bucket.group_id
+
+  # Full contents of every trip the user is on.
+  my_trips:
+    parameters: SELECT trip_id FROM trip_members WHERE user_id = request.user_id()
+    data:
+      - SELECT * FROM trips WHERE id = bucket.trip_id
+      - SELECT * FROM trip_members WHERE trip_id = bucket.trip_id
+      - SELECT * FROM ideas WHERE trip_id = bucket.trip_id
+      - SELECT * FROM votes WHERE trip_id = bucket.trip_id
+      - SELECT * FROM plan_items WHERE trip_id = bucket.trip_id
+      - SELECT * FROM todos WHERE trip_id = bucket.trip_id
+      - SELECT * FROM expenses WHERE trip_id = bucket.trip_id
+      - SELECT * FROM expense_shares WHERE trip_id = bucket.trip_id
+      - SELECT * FROM settlements WHERE trip_id = bucket.trip_id
+      - SELECT * FROM location_shares WHERE trip_id = bucket.trip_id
+      - SELECT * FROM last_locations WHERE trip_id = bucket.trip_id
+      - SELECT * FROM sos_alerts WHERE trip_id = bucket.trip_id
+      - SELECT * FROM sos_receipts WHERE trip_id = bucket.trip_id
+      - SELECT * FROM memories WHERE trip_id = bucket.trip_id

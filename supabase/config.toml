@@ -1,0 +1,69 @@
+# Supabase CLI configuration for local development.
+# Cloud settings (auth providers, redirect URLs, SMTP) are configured in the
+# Supabase dashboard; keep these values in line with them.
+project_id = "getaway"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+major_version = 17
+
+[db.seed]
+enabled = true
+sql_paths = ["./seed.sql"]
+
+[realtime]
+enabled = true
+
+[studio]
+enabled = true
+port = 54323
+
+[storage]
+enabled = true
+file_size_limit = "10MiB"
+
+[auth]
+enabled = true
+site_url = "http://localhost:8081"
+# Deep link back into the app after OAuth / email links, plus the web join page.
+additional_redirect_urls = ["getaway://auth-callback", "http://localhost:8081/join"]
+jwt_expiry = 3600
+enable_refresh_token_rotation = true
+enable_signup = true
+
+[auth.email]
+enabled = true
+enable_confirmations = true
+
+[auth.external.google]
+enabled = false
+client_id = "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID)"
+secret = "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET)"
+# Native Google Sign-In on iOS doesn't send a nonce.
+skip_nonce_check = true
+
+[auth.external.apple]
+enabled = false
+client_id = "env(SUPABASE_AUTH_EXTERNAL_APPLE_CLIENT_ID)"
+secret = "env(SUPABASE_AUTH_EXTERNAL_APPLE_SECRET)"
+
+[edge_runtime]
+enabled = true
+
+# Called by the database (pg_net) or by RevenueCat with their own shared secret,
+# not with a user's JWT.
+[functions.sos-dispatch]
+verify_jwt = false
+
+[functions.send-notifications]
+verify_jwt = false
+
+[functions.revenuecat-webhook]
+verify_jwt = false
