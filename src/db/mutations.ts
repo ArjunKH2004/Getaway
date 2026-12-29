@@ -59,9 +59,17 @@ export async function remove(table: SyncedTable, id: string): Promise<void> {
 }
 
 /** Several writes that must queue together (one upload transaction). */
-export async function transaction(fn: (tx: { execute: (sql: string, params?: unknown[]) => Promise<unknown> }) => Promise<void>) {
+export interface Tx {
+  execute: (sql: string, params?: unknown[]) => Promise<unknown>;
+  getAll: <T>(sql: string, params?: unknown[]) => Promise<T[]>;
+}
+
+export async function transaction(fn: (tx: Tx) => Promise<void>) {
   await db.writeTransaction(async (tx) => {
-    await fn({ execute: (sql, params) => tx.execute(sql, params as never[]) });
+    await fn({
+      execute: (sql, params) => tx.execute(sql, params as never[]),
+      getAll: <T,>(sql: string, params?: unknown[]) => tx.getAll<T>(sql, params as never[]),
+    });
   });
 }
 

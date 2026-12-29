@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { refreshTokenIfGranted, setupChannels } from '../notifications/push';
 import { useNotificationRouting } from '../notifications/useNotificationRouting';
+import { startUploadWorker } from '../uploads/queue';
 import { useAuth } from './AuthProvider';
 import { ConsentEffects } from './ConsentEffects';
 
@@ -12,7 +13,9 @@ export function AppEffects() {
     void setupChannels();
   }, []);
   useEffect(() => {
-    if (userId) void refreshTokenIfGranted(userId);
+    if (!userId) return;
+    void refreshTokenIfGranted(userId);
+    return startUploadWorker();
   }, [userId]);
   return <ConsentEffects />;
 }

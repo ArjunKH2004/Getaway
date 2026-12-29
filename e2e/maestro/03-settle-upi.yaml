@@ -1,0 +1,16 @@
+# Milestone 3 (Android): UPI hand-off. Needs a phone with GPay / PhonePe / Paytm / BHIM installed.
+# Sign in as sneha@demo.getaway.app first. The test stops at the UPI app; finish the payment
+# (or back out), then return and answer the question.
+appId: app.getaway.dev
+---
+- launchApp
+- tapOn: "Goa.*"
+- tapOn: "Settle up"
+- tapOn: "Settle up"
+- assertVisible: "arjun@okicici"
+- tapOn: "Pay with UPI"
+# The system chooser / UPI app opens here. Go back to Getaway:
+- back
+- assertVisible: "Did the payment go through?"
+- tapOn: "Not sure yet"
+- assertVisible: "Did your payment of .* go through?"

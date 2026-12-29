@@ -278,6 +278,10 @@ const upload_queue = new Table(
     path: column.text,
     local_uri: column.text,
     content_type: column.text,
+    target_table: column.text, // row to update once uploaded
+    target_id: column.text,
+    target_column: column.text,
+    wifi_only: column.integer,
     attempts: column.integer,
     last_error: column.text,
     created_at: column.text,
@@ -344,3 +348,4 @@ export type SosAlert = Row<'sos_alerts'>;
 export type SosReceipt = Row<'sos_receipts'>;
 export type Memory = Row<'memories'>;
 export type SyncFailure = Row<'sync_failures'>;
+export type UploadJob = Row<'upload_queue'>;

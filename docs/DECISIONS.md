@@ -160,3 +160,42 @@ joined, idea added (debounced), plan changed (debounced 15 min), to-do assigned,
 **Left / known issues:** Travel times between stops come with Milestone 4. Drag-and-drop was
 verified through the reorder maths and the accessible move actions; the gesture itself needs a
 device run. Push delivery needs `EXPO_ACCESS_TOKEN`, an EAS project id and a device.
+
+## Milestone 3: Expenses and UPI settle-up
+
+**Built:** Add / edit / delete expenses (amount, currency, what for, payer, participants; split
+equally, by exact amounts or by shares with live "₹X left to assign"; day; receipt photo from
+camera or library, compressed and re-encoded so EXIF/GPS is dropped, uploaded through an offline
+queue). Expenses list by day with totals and sync status; per person "You paid / Your share /
+You owe / You're owed" per currency; simplified payments ("3 payments settle everything").
+Settle up: Android opens `upi://pay?…` in the payer's own UPI app; iOS / web / no-UPI-app show a
+QR of the same URI with Copy UPI ID / Copy amount; afterwards "Did the payment go through?"
+(Yes → paid, No → cancelled, Not sure → stays open and is asked again on the expenses screen).
+The receiver confirms Received / Not received. "I paid in cash" (payer) and "Got it in cash"
+(receiver, confirmed at once). "Remind" sends the payer a push with your UPI ID. Profile: UPI ID
+(format-checked, visible only to trip co-members) and optional phone (for SMS SOS later).
+
+**Decisions**
+- A settlement row is created as `initiated` *before* opening the UPI app, so a payment is never
+  lost if the app is killed while the user is in their UPI app.
+- Balances count a settlement once the payer says it's paid (`paid` or `confirmed`), matching the
+  server's `trip_balances()`; confirmation is the receiver's acknowledgement.
+- "Remind" is a server RPC (`remind_payment`) that checks the person really owes you, rate-limits
+  to once per 12 hours per pair, and queues a push. It's never a UPI collect request.
+- UPI is INR-only; other currencies are tracked and settled by "cash / another way".
+- Upload queue (`upload_queue`, local-only): files are copied into app storage, uploaded to
+  `<bucket>/<trip>/<user>/<file>` when online (Wi-Fi-only option for memories), then the owning
+  row's column is set to the path. Up to 8 automatic attempts, then manual retry. On web uploads
+  happen straight away (blob URLs don't survive a reload).
+- Image prep uses `expo-image-manipulator` (longer side ≤ 2048 px, never upscaled, JPEG).
+- Expense + shares are written in one local transaction; share ids are deterministic.
+
+**Tested**
+- `npm run test:db` + `50_money_test.sql` (expense / settlement notifications, remind rules). PASS.
+- `npm test`: money library incl. the 4-person, 10-expense scenario. PASS.
+- `e2e/web/m3-settle.mjs` on seeded Goa: Sneha sees "You owe ₹8,445.95" and "3 payments settle
+  everything" → Settle up → QR + copy (web path) → "Yes, it went through" → all square; Arjun gets
+  "Sneha says they paid you" → Received; Rahul splits ₹1,000 three ways (₹333.34 / 333.33 / 333.33);
+  exact split shows "₹200 left to assign". Server `trip_balances()` matched the app and summed to 0.
+- Maestro `e2e/maestro/03-settle-upi.yaml` written for the Android UPI hand-off; **not run** —
+  testing with GPay, PhonePe, Paytm and BHIM needs a real Android phone.
