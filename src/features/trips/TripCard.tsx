@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { View } from 'react-native';
-import { Card, LogoMark, Text, space, useTheme } from '../../ui';
+import { Card, LogoMark, Text, fonts, space, useTheme } from '../../ui';
 import { formatDateRange, tripMeta } from './format';
 import type { TripDates } from './stage';
 
@@ -47,9 +47,9 @@ export function TripCard({ trip, groupName, memberCount, onPress }: TripCardProp
       </View>
       <View style={{ padding: space.gutter, gap: space.sm, maxWidth: '74%' }}>
         <Text variant="title" numberOfLines={1}>{title}</Text>
-        {groupName ? <Text variant="subtitle" numberOfLines={1} style={{ fontSize: 20, lineHeight: 26 }}>{groupName}</Text> : null}
+        {groupName ? <Text variant="subtitle" numberOfLines={1} style={{ fontSize: 18, lineHeight: 24 }}>{groupName}</Text> : null}
         <Text variant="subtitle" numberOfLines={1}>{dates}</Text>
-        <Text variant="label" style={{ fontFamily: 'Inter_400Regular' }} numberOfLines={1}>{meta}</Text>
+        <Text variant="label" style={{ fontFamily: fonts.regular }} numberOfLines={1}>{meta}</Text>
       </View>
     </Card>
   );

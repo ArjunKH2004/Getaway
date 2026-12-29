@@ -1,7 +1,7 @@
 // Background location task must be registered at module scope, before anything renders.
 import '../src/tasks/location';
 
-import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold, useFonts } from '@expo-google-fonts/inter';
+import { useFonts } from 'expo-font';
 import { PowerSyncContext } from '@powersync/react';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
@@ -30,7 +30,13 @@ function Navigator() {
 }
 
 function RootLayout() {
-  const [fontsLoaded, fontError] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold });
+  // Native builds embed these via the expo-font plugin; this loads them on the web (and in dev).
+  const [fontsLoaded, fontError] = useFonts({
+    'GetawayWide-Regular': require('../assets/fonts/GetawayWide-Regular.ttf'),
+    'GetawayWide-Medium': require('../assets/fonts/GetawayWide-Medium.ttf'),
+    'GetawayWide-SemiBold': require('../assets/fonts/GetawayWide-SemiBold.ttf'),
+    'GetawayWide-Bold': require('../assets/fonts/GetawayWide-Bold.ttf'),
+  });
   const ready = fontsLoaded || !!fontError;
   useEffect(() => {
     if (ready) void SplashScreen.hideAsync();

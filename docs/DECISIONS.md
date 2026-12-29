@@ -394,3 +394,17 @@ horizontal overflow, no unlabelled buttons. **Not done here:** the full Maestro 
 | No screen says "emergency service", "rescue" or "guaranteed" | ✅ codebase-wide unit test |
 
 Run all browser flows from a clean seed: `e2e/web/run-all.sh` (see header for prerequisites).
+
+
+## Font: Mona Sans, widened (founder's choice)
+
+- Typeface is **Mona Sans at width 125 (Expanded)**, the widest cut of the variable font.
+  React Native can't drive variable-font axes reliably, so `scripts/build-fonts.py` makes static
+  instances (400/500/600/700) from the official variable font (Google Fonts).
+- Mona Sans is SIL OFL 1.1 with Reserved Font Name "Mona": the generated instances are modified
+  versions, so they are named **Getaway Wide** (`assets/fonts/GetawayWide-*.ttf`, licence and notes
+  in `assets/fonts/`). File name = PostScript name, as Expo needs for iOS and Android.
+- The type scale went down one step (display 27, title 23, body 15) because the wide letters take
+  about 20% more room. Checked at 360 px on Welcome, Home, Plan, Ideas, To-dos, Expenses, New expense
+  and Settings: no overflow.
+- Inter (and `@expo-google-fonts/inter`) is removed.

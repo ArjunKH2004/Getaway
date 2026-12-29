@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 import { Text } from './Text';
 import { useTheme } from './theme';
-import { radius, space } from './tokens';
+import { fonts, radius, space } from './tokens';
 
 export type BadgeTone = 'neutral' | 'accent' | 'sage' | 'blue' | 'sos' | 'outline';
 
@@ -28,7 +28,7 @@ export function Badge({ label, tone = 'neutral' }: { label: string; tone?: Badge
         borderColor: colors.border,
       }}
     >
-      <Text variant="caption" style={{ color: fg, fontFamily: 'Inter_500Medium' }}>
+      <Text variant="caption" style={{ color: fg, fontFamily: fonts.medium }}>
         {label}
       </Text>
     </View>

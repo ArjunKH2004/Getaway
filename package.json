@@ -19,7 +19,6 @@
     "assets:icons": "node scripts/generate-assets.mjs"
   },
   "dependencies": {
-    "@expo-google-fonts/inter": "^0.4.3",
     "@hookform/resolvers": "^7.0.40",
     "@journeyapps/wa-sqlite": "^2.0.11",
     "@op-engineering/op-sqlite": "^18.2.5",

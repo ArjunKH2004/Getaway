@@ -1,8 +1,7 @@
 /**
  * Design tokens. Founder references (docs/design) override the generic spec values:
  * - orange and warm white come from the logo (#CB6541, #F7F4F0), see docs/DECISIONS.md.
- * - card radius 12, 1px border, full-width 56pt primary button, Inter type scale from the
- *   Account Home reference screen.
+ * - card radius 12, 1px border, full-width 56pt primary button, Mona Sans Expanded type scale.
  */
 export const palette = {
   ink: '#111111',
@@ -89,23 +88,26 @@ export const radius = { sm: 8, card: 12, sheet: 20, pill: 999 } as const;
 export const layout = { maxWidth: 480, touch: 44, buttonHeight: 56 } as const;
 
 export const fonts = {
-  regular: 'Inter_400Regular',
-  medium: 'Inter_500Medium',
-  semibold: 'Inter_600SemiBold',
-  bold: 'Inter_700Bold',
+  regular: 'GetawayWide-Regular',
+  medium: 'GetawayWide-Medium',
+  semibold: 'GetawayWide-SemiBold',
+  bold: 'GetawayWide-Bold',
 } as const;
 
-/** Type scale extracted from the reference screen (≈393pt wide). */
+/**
+ * Type scale: Mona Sans Expanded ("Getaway Wide", founder's choice). Wide letters take ~20% more
+ * room than Inter, so sizes sit a step below the reference screen and tracking stays neutral.
+ */
 export const type = {
-  display: { fontFamily: fonts.bold, fontSize: 30, lineHeight: 36, letterSpacing: -0.6 },
-  title: { fontFamily: fonts.medium, fontSize: 26, lineHeight: 32, letterSpacing: -0.4 },
-  heading: { fontFamily: fonts.semibold, fontSize: 20, lineHeight: 26, letterSpacing: -0.2 },
-  subtitle: { fontFamily: fonts.regular, fontSize: 18, lineHeight: 24, letterSpacing: -0.1 },
-  body: { fontFamily: fonts.regular, fontSize: 16, lineHeight: 22 },
-  bodyStrong: { fontFamily: fonts.semibold, fontSize: 16, lineHeight: 22 },
-  label: { fontFamily: fonts.medium, fontSize: 15, lineHeight: 20 },
-  caption: { fontFamily: fonts.regular, fontSize: 13, lineHeight: 18 },
-  button: { fontFamily: fonts.semibold, fontSize: 18, lineHeight: 22, letterSpacing: -0.2 },
-  amount: { fontFamily: fonts.semibold, fontSize: 28, lineHeight: 34, letterSpacing: -0.5 },
+  display: { fontFamily: fonts.bold, fontSize: 27, lineHeight: 34, letterSpacing: -0.4 },
+  title: { fontFamily: fonts.semibold, fontSize: 23, lineHeight: 30, letterSpacing: -0.3 },
+  heading: { fontFamily: fonts.semibold, fontSize: 18, lineHeight: 24, letterSpacing: -0.1 },
+  subtitle: { fontFamily: fonts.regular, fontSize: 16, lineHeight: 23 },
+  body: { fontFamily: fonts.regular, fontSize: 15, lineHeight: 22 },
+  bodyStrong: { fontFamily: fonts.semibold, fontSize: 15, lineHeight: 22 },
+  label: { fontFamily: fonts.medium, fontSize: 14, lineHeight: 19 },
+  caption: { fontFamily: fonts.regular, fontSize: 12, lineHeight: 17 },
+  button: { fontFamily: fonts.semibold, fontSize: 16, lineHeight: 21 },
+  amount: { fontFamily: fonts.semibold, fontSize: 26, lineHeight: 32, letterSpacing: -0.4 },
 } as const;
 export type TypeVariant = keyof typeof type;

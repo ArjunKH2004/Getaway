@@ -33,7 +33,7 @@ export function TextField({ label, error, hint, style, multiline, ref, ...rest }
             paddingHorizontal: space.lg,
             paddingVertical: multiline ? space.md : 0,
             fontFamily: fonts.regular,
-            fontSize: 17,
+            fontSize: 16,
             color: colors.text,
             textAlignVertical: multiline ? 'top' : 'center',
           },

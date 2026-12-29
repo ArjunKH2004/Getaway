@@ -3,7 +3,7 @@ import { Camera, Image as ImageIcon, Minus, Plus } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { Platform, Pressable, View } from 'react-native';
 import { formatMoney, MoneyError, parseToPaise, split, type SplitType } from '../../lib/money';
-import { Avatar, Button, Card, Chip, Row, Text, TextField, space, useTheme } from '../../ui';
+import { Avatar, Button, Card, Chip, Row, Text, TextField, fonts, space, useTheme } from '../../ui';
 import { formatDay } from '../trips/format';
 import type { TripMemberRow } from '../trips/queries';
 import { compress, pickPhotos } from '../uploads/photos';
@@ -114,7 +114,7 @@ export function ExpenseForm({
           onChangeText={(t) => set('amountText', t)}
           keyboardType="decimal-pad"
           placeholder="0"
-          style={{ fontSize: 28, fontFamily: 'Inter_600SemiBold', minHeight: 64 }}
+          style={{ fontSize: 28, fontFamily: fonts.semibold, minHeight: 64 }}
           autoFocus={!v.id}
         />
         <Row gap={space.sm} style={{ flexWrap: 'wrap' }}>
