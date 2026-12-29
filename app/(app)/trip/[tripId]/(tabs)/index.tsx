@@ -4,9 +4,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useUserId } from '../../../../../src/features/auth/AuthProvider';
 import { PushPrompt } from '../../../../../src/features/notifications/PushPrompt';
 import { useTravelTimes } from '../../../../../src/features/map/travel';
-import { PaywallSheet } from '../../../../../src/features/pass/PaywallSheet';
+import { usePaywall } from '../../../../../src/features/pass/usePaywall';
 import { PlanBoard } from '../../../../../src/features/plan/PlanBoard';
-import { useState } from 'react';
 import type { TravelMode } from '../../../../../src/lib/geo';
 import { useMyTripRole, usePlanItems, useTrip, useTripMembers } from '../../../../../src/features/trips/queries';
 import { TripGate } from '../../../../../src/features/trips/TripGate';
@@ -32,7 +31,7 @@ function PlanTabInner({ tripId, userId }: { tripId: string; userId: string }) {
   const { data: items } = usePlanItems(tripId);
   const { isOrganizer } = useMyTripRole(tripId, userId);
   const travel = useTravelTimes(items, (trip?.travel_mode as TravelMode) ?? 'driving');
-  const [paywall, setPaywall] = useState(false);
+  const paywall = usePaywall(tripId, userId);
   if (!trip || !stage) return null;
 
   const header = (
@@ -52,9 +51,9 @@ function PlanTabInner({ tripId, userId }: { tripId: string; userId: string }) {
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.background }}>
       <Banners />
       <View style={{ flex: 1, width: '100%', maxWidth: layout.maxWidth, alignSelf: 'center' }}>
-        <PlanBoard trip={trip} items={items} userId={userId} isOrganizer={isOrganizer} header={header} travelTimes={travel} onNeedPass={() => setPaywall(true)} />
+        <PlanBoard trip={trip} items={items} userId={userId} isOrganizer={isOrganizer} header={header} travelTimes={travel} onNeedPass={() => paywall.open('optimize')} />
       </View>
-      {paywall ? <PaywallSheet feature="optimize" priceLabel={null} onClose={() => setPaywall(false)} /> : null}
+      {paywall.sheet}
     </SafeAreaView>
   );
 }

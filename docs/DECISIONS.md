@@ -318,3 +318,30 @@ shared via the system sheet (web: downloaded). Archived trips stay readable from
 **Tested:** `e2e/web/m7-memories.mjs`: completed Goa trip shows the three actions; a 2400×1600
 photo is added, uploaded to `memories/<trip>/<user>/<id>.jpg` and displayed from a signed URL;
 the recap downloads as a 1080×1920 PNG. PASS. Native share sheet and camera roll picking need a device.
+
+## Milestone 8: Trip Pass, Plus and paywall
+
+**Built:** RevenueCat (`react-native-purchases`): `trip_pass` (consumable) and `plus_monthly` /
+`plus_yearly`; prices shown from the store (never hard-coded). Before a pass purchase the app sets
+the subscriber attribute `trip_id`; the `revenuecat-webhook` edge function (Authorization header
+check, idempotent by event id) writes `purchases` and recomputes `trips.pass_active`; refunds
+(`CANCELLATION` of a one-off purchase) revoke it; Plus sets `profiles.plus_active` / expiry
+(`EXPIRATION`, refunds switch it off; `expire_plus()` is a safety net for missed events). Web:
+Razorpay Checkout — `razorpay-order` creates the order with the **server's** price
+(`TRIP_PASS_PRICE_PAISE`, default ₹199) and trip/buyer in the order notes; `razorpay-verify`
+checks the HMAC signature and the order's paid status and buyer, then grants the pass. Paywall
+sheet ("Unlock for everyone on this trip: ₹…") on Optimize my day, full offline maps and photos
+beyond 100, with "Add Trip Pass as a shared expense" (prefilled expense). SOS and live location
+are never gated.
+
+**Decisions**
+- The app reads entitlements only from the synced database; purchase success just waits for sync.
+- One pass purchase per trip is enough; `razorpay-order` refuses if the trip already has one.
+- Restore purchases / manage subscription live in Settings (Milestone 9).
+
+**Tested:** `80_payments_test.sql` (pass on/off from purchases, clients can't call the grant
+functions or insert purchases, Plus expiry). `razorpay.test.ts` (signature vector, tamper,
+wrong secret, constant-time compare). `e2e/web/m8-pass.mjs` with the webhook run by Deno: wrong
+secret → 401; purchase event → another member's open app unlocks in **0.2 s**; duplicate event
+acknowledged without changes; refund → locked again. PASS. **Not verified:** real store sandbox
+purchases (need App Store / Play products + RevenueCat keys) and live Razorpay test mode.

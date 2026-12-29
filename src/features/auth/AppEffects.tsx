@@ -6,6 +6,7 @@ import { enforceShareEnd } from '../location/share';
 import { SharingBar } from '../location/SharingBar';
 import { refreshTokenIfGranted, setupChannels } from '../notifications/push';
 import { useNotificationRouting } from '../notifications/useNotificationRouting';
+import { configurePurchases } from '../pass/purchase';
 import { tripStage } from '../trips/stage';
 import { startUploadWorker } from '../uploads/queue';
 import { useAuth } from './AuthProvider';
@@ -29,6 +30,7 @@ export function AppEffects() {
   useEffect(() => {
     if (!userId) return;
     void refreshTokenIfGranted(userId);
+    void configurePurchases(userId).catch(() => undefined);
     void enforceShareEnd(stageOf);
     const timer = setInterval(() => void enforceShareEnd(stageOf), 60_000);
     const stopUploads = startUploadWorker();

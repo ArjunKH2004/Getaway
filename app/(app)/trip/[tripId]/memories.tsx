@@ -9,7 +9,7 @@ import type { Memory, UploadJob } from '../../../../src/db/schema';
 import { useUserId } from '../../../../src/features/auth/AuthProvider';
 import { addMemories, addNote, deleteMemory, photoCount } from '../../../../src/features/memories/api';
 import { FREE_LIMITS, usePass } from '../../../../src/features/pass/entitlements';
-import { PaywallSheet } from '../../../../src/features/pass/PaywallSheet';
+import { usePaywall } from '../../../../src/features/pass/usePaywall';
 import { formatDay } from '../../../../src/features/trips/format';
 import { useMyTripRole, useTrip, useMemberNames } from '../../../../src/features/trips/queries';
 import { todayIn, tripDays } from '../../../../src/features/trips/stage';
@@ -42,7 +42,7 @@ function Memories({ tripId, userId }: { tripId: string; userId: string }) {
   const [adding, setAdding] = useState(false);
   const [note, setNote] = useState(false);
   const [open, setOpen] = useState<Memory | null>(null);
-  const [paywall, setPaywall] = useState(false);
+  const paywall = usePaywall(tripId, userId);
   const days = useMemo(() => (trip ? tripDays(trip) : []), [trip]);
   const jobFor = useMemo(() => new Map(jobs.map((j) => [j.target_id, j])), [jobs]);
   const tile = Math.floor((Math.min(width, layout.maxWidth) - space.gutter * 2 - space.xs * 2) / 3);
@@ -58,7 +58,7 @@ function Memories({ tripId, userId }: { tripId: string; userId: string }) {
     const assets = await pickPhotos({ multiple: true });
     if (!assets.length) return;
     if (!pass.active && count + assets.length > FREE_LIMITS.photosPerTrip) {
-      setPaywall(true);
+      paywall.open('unlimited_photos');
       return;
     }
     setAdding(true);
@@ -104,7 +104,7 @@ function Memories({ tripId, userId }: { tripId: string; userId: string }) {
         </Sheet>
       ) : null}
       {note ? <NoteSheet tripId={tripId} userId={userId} days={days} onClose={() => setNote(false)} /> : null}
-      {paywall ? <PaywallSheet feature="unlimited_photos" priceLabel={null} onClose={() => setPaywall(false)} /> : null}
+      {paywall.sheet}
     </Screen>
   );
 }

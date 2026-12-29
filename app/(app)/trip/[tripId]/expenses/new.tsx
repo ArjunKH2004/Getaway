@@ -9,7 +9,7 @@ import { TripGate } from '../../../../../src/features/trips/TripGate';
 import { BackHeader, Screen } from '../../../../../src/ui';
 
 export default function NewExpense() {
-  const { tripId } = useLocalSearchParams<{ tripId: string }>();
+  const { tripId, description, amount } = useLocalSearchParams<{ tripId: string; description?: string; amount?: string }>();
   const userId = useUserId();
   const { trip } = useTrip(tripId);
   const { data: members } = useTripMembers(tripId);
@@ -26,8 +26,8 @@ export default function NewExpense() {
             members={members}
             days={days}
             initial={{
-              description: '',
-              amountText: '',
+              description: description ?? '',
+              amountText: amount ?? '',
               currency: 'INR',
               paidBy: userId,
               splitType: 'equal',
