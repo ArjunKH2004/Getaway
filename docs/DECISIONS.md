@@ -199,3 +199,61 @@ The receiver confirms Received / Not received. "I paid in cash" (payer) and "Got
   exact split shows "₹200 left to assign". Server `trip_balances()` matched the app and summed to 0.
 - Maestro `e2e/maestro/03-settle-upi.yaml` written for the Android UPI hand-off; **not run** —
   testing with GPay, PhonePe, Paytm and BHIM needs a real Android phone.
+
+## Milestone 4: Map, travel times and Optimize my day
+
+**Built:** Map tab (native: Mapbox map with places colour-coded by day and numbered; tap a place →
+details + "Open in Google Maps"; web: a list of places with the same links). Travel time between
+consecutive plan stops ("~12 min drive"), fetched by the `travel-times` edge function (Mapbox
+Matrix, cached server-side in `travel_times` and on the device in `travel_cache` so they show
+offline). Travel mode per trip (car/cab/scooter, walking, cycling). **Optimize my day** for days
+with 3–12 stops (>12: "split the day"): `optimize-day` edge function (Mapbox Optimization v1,
+start fixed, end free) returns a suggested order; the sheet shows before/after, time saved and a
+plain reason; *Use this order / Edit it myself / Keep my order*. Nothing changes without consent.
+Offline map packs (native): "Around your stay" (free) or "Whole trip area" (Trip Pass), zoom 10–16,
+size estimate, progress, delete.
+
+**Decisions**
+- Without a Mapbox token the app shows the list fallback and the edge functions fall back to
+  distance estimates (shown with "~") and an exact solver (Held–Karp, ≤12 stops) — the same tested
+  code (`src/lib/geo.ts`) is imported by the edge functions.
+- Trip Pass is checked **on the server** in `optimize-day` (402 `trip_pass_required`); the app shows
+  the paywall. Full-area offline packs are gated in the app (packs are a client-side feature).
+- "Two-wheeler" uses the driving profile (Mapbox's cycling profile underestimates scooter speed).
+
+**Tested:** `geo.test.ts` (distance, bbox, tile/size estimate, optimal order on a 10-stop day,
+matches brute force on random instances, reason text). Web Map tab renders. **Not verified here:**
+the native Mapbox map, offline packs in airplane mode and real Mapbox routing — they need a device
+build and a Mapbox token (`e2e/maestro/04-map-offline.yaml` written).
+
+## Milestone 5: Live location
+
+**Built:** Map tab → "Share my location with the group" → prominent disclosure (what, with whom,
+until when, continues when the app is closed, how to stop) → duration (end of today / until the
+trip ends / 1, 3, 8 hours; never past the trip's end) → foreground permission → background
+permission only for "until the trip ends" (Android explanation of "Allow all the time"). Location
+consent recorded. Background task (`src/tasks/location.ts`, module scope, imported by the root
+layout) with balanced accuracy, ~30 s / 50 m, deferred updates, Android foreground-service
+notification. Each update: battery, moving/stopped, throttled (30 s moving, 3 min still), sent by
+Realtime **Broadcast** on private `trip:{id}:loc` and upserted into `last_locations`. If only
+"While Using" is granted, a foreground watcher shares while the app is open. Auto-stop at the end
+time, when the trip ends (checked every minute and in the task), and on sign-out. Members on the
+map: avatar, name, battery, "updated 2 min ago", moving/stopped, grey after 10 minutes. Persistent
+"You're sharing your location · Stop" bar on every screen. Daily `purge-locations` deletes positions
+and shares 24 h after the trip ends. `docs/STORE.md`: background-location declaration + demo script.
+
+**Decisions**
+- Realtime Authorization: RLS policies on `realtime.messages` allow only members of the trip in the
+  topic to send/receive. Verified: an outsider's broadcast is dropped; members' arrive.
+- The background task sends pings through the Realtime **REST** broadcast endpoint (no socket needed
+  while the app is closed) and writes `last_locations` through the local DB (queued if offline).
+- Stopping a share deletes my `last_locations` row (only the latest position is ever stored).
+- Known limitation: a *member* could put another member's id in a broadcast payload. Broadcast is
+  only a live hint; the authoritative position is `last_locations`, which RLS restricts to the owner.
+
+**Tested:** `policy.test.ts` (throttle, moving detection, end times in IST incl. capping at trip
+end, freshness labels). `60_location_retention_test.sql` (purge after 24 h, withdraw consent).
+`e2e/web/m5-live.mjs`: viewer sees "64% · moving · 3 min ago" from the synced table, then a live
+ping updates it to "41% · stopped · just now"; outsider pings are rejected. **Not verified here:**
+the 2-hour background run on 3 phones, battery drain and Android 14 behaviour (needs devices;
+`e2e/maestro/05-live-location.yaml` written).

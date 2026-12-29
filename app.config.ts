@@ -115,6 +115,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     'expo-sharing',
     'expo-image',
     'expo-task-manager',
+    // Mapbox SDK download token (if your account needs one): RNMAPBOX_MAPS_DOWNLOAD_TOKEN env at build time.
+    ['@rnmapbox/maps', {}],
     ['@sentry/react-native', { organization: process.env.SENTRY_ORG, project: process.env.SENTRY_PROJECT }],
   ],
   experiments: {

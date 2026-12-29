@@ -289,6 +289,12 @@ const upload_queue = new Table(
   { localOnly: true },
 );
 
+/** Device-local cache of travel times between stops (so the plan shows them offline). */
+const travel_cache = new Table(
+  { cache_key: column.text, seconds: column.integer, estimated: column.integer, created_at: column.text },
+  { localOnly: true, indexes: { key: ['cache_key'] } },
+);
+
 /** Small device-local key/value store (e.g. "seen SOS explainer"). */
 const local_kv = new Table({ key: column.text, value: column.text }, { localOnly: true, indexes: { key: ['key'] } });
 
@@ -318,11 +324,12 @@ export const AppSchema = new Schema({
   push_tokens,
   sync_failures,
   upload_queue,
+  travel_cache,
   local_kv,
 });
 
 export type Database = (typeof AppSchema)['types'];
-export type SyncedTable = Exclude<keyof Database, 'sync_failures' | 'upload_queue' | 'local_kv'>;
+export type SyncedTable = Exclude<keyof Database, 'sync_failures' | 'upload_queue' | 'local_kv' | 'travel_cache'>;
 export const SYNCED_TABLES: SyncedTable[] = [
   'profiles', 'profile_contacts', 'user_settings', 'groups', 'group_members', 'trips', 'trip_members', 'invites',
   'ideas', 'votes', 'plan_items', 'todos', 'expenses', 'expense_shares', 'settlements', 'location_shares',

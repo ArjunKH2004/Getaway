@@ -1,0 +1,18 @@
+# Milestone 5: start sharing (trip must be active), see the bar, stop.
+appId: app.getaway.dev
+---
+- launchApp
+- tapOn: "Munnar.*"
+- tapOn: "Map"
+- tapOn: "Share my location with the group"
+- assertVisible: ".*when the app is closed.*"
+- tapOn: "Until the end of today"
+- tapOn: "Continue"
+- runFlow:
+    when:
+      visible: "Allow.*"
+    commands:
+      - tapOn: "While using the app"
+- assertVisible: "You’re sharing your location.*"
+- tapOn: "Stop sharing location"
+- assertNotVisible: "You’re sharing your location.*"

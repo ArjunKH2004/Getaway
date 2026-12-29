@@ -1,4 +1,4 @@
-import { Clock, GripVertical, MapPin, Plus } from 'lucide-react-native';
+import { Clock, GripVertical, MapPin, Plus, Sparkles } from 'lucide-react-native';
 import { useCallback, useMemo, useState, type ReactElement } from 'react';
 import { Pressable, View } from 'react-native';
 import ReorderableList, { useReorderableDrag, type ReorderableListReorderEvent } from 'react-native-reorderable-list';
@@ -9,6 +9,7 @@ import { formatDay } from '../trips/format';
 import { tripDays } from '../trips/stage';
 import { movePlanItem } from './api';
 import { ItemSheet } from './ItemSheet';
+import { OptimizeSheet } from './OptimizeSheet';
 import { buildRows, computeMove, type PlanRow } from './ops';
 
 export interface PlanBoardProps {
@@ -18,9 +19,10 @@ export interface PlanBoardProps {
   isOrganizer: boolean;
   header: ReactElement;
   travelTimes?: Map<string, string>; // key "<fromId>:<toId>" -> "12 min"
+  onNeedPass: () => void;
 }
 
-export function PlanBoard({ trip, items, userId, isOrganizer, header, travelTimes }: PlanBoardProps) {
+export function PlanBoard({ trip, items, userId, isOrganizer, header, travelTimes, onNeedPass }: PlanBoardProps) {
   const days = useMemo(() => tripDays(trip), [trip]);
   const { rows, byId } = useMemo(
     () =>
@@ -34,6 +36,8 @@ export function PlanBoard({ trip, items, userId, isOrganizer, header, travelTime
   );
   const dayOptions = useMemo(() => [...rows.filter((r) => r.kind === 'day').map((r) => (r as Extract<PlanRow, { kind: 'day' }>).day)], [rows]);
   const [sheet, setSheet] = useState<{ item: PlanItem | null; day: string | null } | null>(null);
+  const [optimizing, setOptimizing] = useState<{ day: string; label: string } | null>(null);
+  const stopsOn = (day: string | null) => items.filter((i) => i.day === day && i.lat != null && i.lng != null).length;
 
   const onReorder = useCallback(
     ({ from, to }: ReorderableListReorderEvent) => {
@@ -54,7 +58,17 @@ export function PlanBoard({ trip, items, userId, isOrganizer, header, travelTime
   };
 
   const renderItem = ({ item: row, index }: { item: PlanRow; index: number }) => {
-    if (row.kind === 'day') return <DayHeader label={row.label} onAdd={() => setSheet({ item: null, day: row.day })} />;
+    if (row.kind === 'day') {
+      const n = row.day ? stopsOn(row.day) : 0;
+      return (
+        <DayHeader
+          label={row.label}
+          onAdd={() => setSheet({ item: null, day: row.day })}
+          optimize={n >= 3 ? (n > 12 ? 'too_many' : 'ok') : null}
+          onOptimize={() => row.day && setOptimizing({ day: row.day, label: row.label })}
+        />
+      );
+    }
     const it = byId.get(row.id)!;
     const prev = rows[index - 1];
     const tt = prev?.kind === 'item' ? travelTimes?.get(`${prev.id}:${it.id}`) : undefined;
@@ -74,6 +88,19 @@ export function PlanBoard({ trip, items, userId, isOrganizer, header, travelTime
         ListHeaderComponent={header}
         contentContainerStyle={{ paddingHorizontal: space.gutter, paddingBottom: 120, gap: space.sm }}
       />
+      {optimizing ? (
+        <OptimizeSheet
+          tripId={trip.id}
+          items={items.filter((i) => i.day === optimizing.day)}
+          mode={trip.travel_mode ?? 'driving'}
+          dayLabel={optimizing.label}
+          onClose={() => setOptimizing(null)}
+          onNeedPass={() => {
+            setOptimizing(null);
+            onNeedPass();
+          }}
+        />
+      ) : null}
       {sheet ? (
         <ItemSheet
           visible
@@ -93,16 +120,26 @@ export function PlanBoard({ trip, items, userId, isOrganizer, header, travelTime
   );
 }
 
-function DayHeader({ label, onAdd }: { label: string; onAdd: () => void }) {
+function DayHeader({ label, onAdd, optimize, onOptimize }: { label: string; onAdd: () => void; optimize: 'ok' | 'too_many' | null; onOptimize: () => void }) {
   const { colors } = useTheme();
   return (
-    <Row style={{ justifyContent: 'space-between', paddingTop: space.lg }}>
+    <View style={{ paddingTop: space.lg, gap: 2 }}>
+    <Row style={{ justifyContent: 'space-between' }}>
       <Text variant="heading" accessibilityRole="header">{label}</Text>
       <Pressable accessibilityRole="button" accessibilityLabel={`Add an activity to ${label}`} onPress={onAdd} hitSlop={10} style={{ flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 44 }}>
         <Plus size={18} color={colors.accent} />
         <Text tone="accent" variant="label">Add</Text>
       </Pressable>
     </Row>
+    {optimize === 'ok' ? (
+      <Pressable accessibilityRole="button" onPress={onOptimize} hitSlop={8} style={{ flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start', minHeight: 32 }}>
+        <Sparkles size={14} color={colors.textMuted} />
+        <Text variant="caption" tone="muted">Optimize my day</Text>
+      </Pressable>
+    ) : optimize === 'too_many' ? (
+      <Text variant="caption" tone="muted">More than 12 stops: split the day to optimize it.</Text>
+    ) : null}
+    </View>
   );
 }
 

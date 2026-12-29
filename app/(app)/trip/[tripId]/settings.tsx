@@ -76,7 +76,7 @@ function Settings({ trip, userId }: { trip: Trip; userId: string }) {
       <Text variant="heading">How you’ll get around</Text>
       <Row gap={space.sm}>
         {(['driving', 'walking', 'cycling'] as const).map((m) => (
-          <Chip key={m} label={m === 'driving' ? 'Car / cab' : m === 'walking' ? 'Walking' : 'Two-wheeler / cycle'} active={trip.travel_mode === m} onPress={() => update('trips', trip.id, { travel_mode: m })} />
+          <Chip key={m} label={m === 'driving' ? 'Car, cab or scooter' : m === 'walking' ? 'Walking' : 'Cycling'} active={trip.travel_mode === m} onPress={() => update('trips', trip.id, { travel_mode: m })} />
         ))}
       </Row>
 

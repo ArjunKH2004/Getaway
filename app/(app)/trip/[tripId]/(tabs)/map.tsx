@@ -1,34 +1,61 @@
 import { useLocalSearchParams } from 'expo-router';
-import { MapPin } from 'lucide-react-native';
+import { useMemo, useState } from 'react';
+import { Platform, ScrollView, useWindowDimensions, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useUserId } from '../../../../../src/features/auth/AuthProvider';
-import { formatDay } from '../../../../../src/features/trips/format';
-import { usePlanItems } from '../../../../../src/features/trips/queries';
+import { LiveLocationPanel } from '../../../../../src/features/location/LiveLocationPanel';
+import { useLiveMembers } from '../../../../../src/features/location/useLiveMembers';
+import { mapPlaces } from '../../../../../src/features/map/model';
+import { OfflineMaps } from '../../../../../src/features/map/OfflineMaps';
+import { TripMap } from '../../../../../src/features/map/TripMap';
+import { usePass } from '../../../../../src/features/pass/entitlements';
+import { PaywallSheet } from '../../../../../src/features/pass/PaywallSheet';
+import { usePlanItems, useTrip } from '../../../../../src/features/trips/queries';
 import { TripGate } from '../../../../../src/features/trips/TripGate';
-import { Card, EmptyState, Row, Screen, Text, space, useTheme } from '../../../../../src/ui';
+import { Banners, Text, layout, space, useTheme } from '../../../../../src/ui';
 
-// The interactive map (Mapbox, live location, offline packs) lands in Milestones 4–5.
-// Until then this tab lists the trip's places by day so it's useful offline.
 export default function MapTab() {
   const { tripId } = useLocalSearchParams<{ tripId: string }>();
   const userId = useUserId();
-  const { colors } = useTheme();
-  const { data } = usePlanItems(tripId);
-  const places = data.filter((p) => p.place_name);
   return (
     <TripGate tripId={tripId} userId={userId}>
-      <Screen edges={['top']}>
-        <Text variant="display" accessibilityRole="header">Places</Text>
-        {places.length === 0 ? (
-          <EmptyState icon={MapPin} title="No places yet" body="Add places to your plan and they’ll show up here." />
-        ) : (
-          places.map((p) => (
-            <Card key={p.id} style={{ gap: space.xs }}>
-              <Row><MapPin size={18} color={colors.accent} /><Text variant="bodyStrong" style={{ flex: 1 }}>{p.place_name}</Text></Row>
-              <Text tone="muted">{p.title}{p.day ? ` · ${formatDay(p.day)}` : ''}</Text>
-            </Card>
-          ))
-        )}
-      </Screen>
+      <MapScreen tripId={tripId} userId={userId} />
     </TripGate>
+  );
+}
+
+function MapScreen({ tripId, userId }: { tripId: string; userId: string }) {
+  const { colors } = useTheme();
+  const { height } = useWindowDimensions();
+  const { trip, stage } = useTrip(tripId);
+  const { data: items } = usePlanItems(tripId);
+  const pass = usePass(tripId, userId);
+  const members = useLiveMembers(tripId, userId);
+  const [paywall, setPaywall] = useState(false);
+  const places = useMemo(() => (trip ? mapPlaces(trip, items) : []), [trip, items]);
+  if (!trip || !stage) return null;
+  const center = trip.destination_lat != null && trip.destination_lng != null ? { lat: trip.destination_lat, lng: trip.destination_lng } : null;
+  const native = Platform.OS !== 'web';
+
+  return (
+    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.background }}>
+      <Banners />
+      <ScrollView contentContainerStyle={{ width: '100%', maxWidth: layout.maxWidth, alignSelf: 'center', paddingBottom: space.xxl }}>
+        <View style={{ paddingHorizontal: space.gutter, paddingVertical: space.md }}>
+          <Text variant="display" accessibilityRole="header">Map</Text>
+        </View>
+        {native ? (
+          <View style={{ height: Math.round(height * 0.5), marginHorizontal: space.gutter, borderRadius: 12, overflow: 'hidden', borderWidth: 1, borderColor: colors.border }}>
+            <TripMap places={places} members={members} center={center} showMe={stage === 'active'} />
+          </View>
+        ) : null}
+        <View style={{ padding: space.gutter, gap: space.lg }}>
+          <LiveLocationPanel trip={trip} stage={stage} userId={userId} members={members} />
+          {!native ? <TripMap places={places} members={members} center={center} /> : null}
+          <OfflineMaps trip={trip} items={items} passActive={pass.active} onNeedPass={() => setPaywall(true)} />
+        </View>
+      </ScrollView>
+      {paywall ? <PaywallSheet feature="offline_full" priceLabel={null} onClose={() => setPaywall(false)} /> : null}
+    </SafeAreaView>
   );
 }

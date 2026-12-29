@@ -52,6 +52,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       loading,
       signOut: async () => {
         analytics.reset();
+        if (userId) {
+          const { stopSharing } = await import('../location/share');
+          await stopSharing(userId).catch(() => undefined);
+        }
         await supabase.auth.signOut();
         await db.disconnectAndClear();
       },

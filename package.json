@@ -28,6 +28,7 @@
     "@powersync/web": "^2.7.2",
     "@react-native-async-storage/async-storage": "2.2.0",
     "@react-native-community/netinfo": "12.0.1",
+    "@rnmapbox/maps": "^10.3.19",
     "@sentry/react-native": "~8.28.1",
     "@shopify/flash-list": "~2.3.2",
     "@supabase/supabase-js": "^2.121.0",

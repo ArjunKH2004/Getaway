@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { ScrollView, View, type ScrollViewProps } from 'react-native';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
-import { OfflineBanner } from './OfflineBanner';
+import { Banners } from './Banners';
 import { useTheme } from './theme';
 import { layout, space } from './tokens';
 
@@ -20,7 +20,7 @@ export function Screen({ children, footer, scroll = true, edges = ['top', 'botto
   const column = { width: '100%' as const, maxWidth: layout.maxWidth, alignSelf: 'center' as const };
   return (
     <SafeAreaView edges={edges} style={{ flex: 1, backgroundColor: colors.background }}>
-      <OfflineBanner />
+      <Banners />
       {header ? <View style={column}>{header}</View> : null}
       {scroll ? (
         <ScrollView

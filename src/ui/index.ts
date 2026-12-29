@@ -17,3 +17,4 @@ export * from './Checkbox';
 export * from './BackHeader';
 export * from './DateRangePicker';
 export * from './Chip';
+export * from './Banners';

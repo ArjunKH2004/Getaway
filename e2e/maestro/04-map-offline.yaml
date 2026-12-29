@@ -1,0 +1,17 @@
+# Milestone 4: download an offline map, then check it in airplane mode.
+appId: app.getaway.dev
+---
+- launchApp
+- tapOn: "Munnar.*"
+- tapOn: "Map"
+- tapOn: "Around your stay.*"
+- extendedWaitUntil:
+    visible: "is saved on this phone.*"
+    timeout: 180000
+- setAirplaneMode: enabled
+- stopApp
+- launchApp
+- tapOn: "Munnar.*"
+- tapOn: "Map"
+- assertVisible: "Trip map"
+- setAirplaneMode: disabled

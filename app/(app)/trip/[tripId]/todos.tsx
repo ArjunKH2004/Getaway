@@ -10,7 +10,7 @@ import { addTodo, deleteTodo, editTodo, reorderTodo, STARTER_TODOS, toggleTodo }
 import { useMyTripRole, useTodos, useTripMembers, type TodoRow } from '../../../../src/features/trips/queries';
 import { TripGate } from '../../../../src/features/trips/TripGate';
 import { keyForIndex, sortByKey } from '../../../../src/lib/order';
-import { BackHeader, Button, Chip, EmptyState, OfflineBanner, Row, Sheet, SyncStatus, Text, TextField, layout, space, useTheme } from '../../../../src/ui';
+import { BackHeader, Button, Chip, EmptyState, Banners, Row, Sheet, SyncStatus, Text, TextField, layout, space, useTheme } from '../../../../src/ui';
 
 export default function TodosScreen() {
   const { tripId } = useLocalSearchParams<{ tripId: string }>();
@@ -60,7 +60,7 @@ function Todos({ tripId, userId }: { tripId: string; userId: string }) {
 
   return (
     <SafeAreaView edges={['top', 'bottom']} style={{ flex: 1, backgroundColor: colors.background }}>
-      <OfflineBanner />
+      <Banners />
       <View style={{ flex: 1, width: '100%', maxWidth: layout.maxWidth, alignSelf: 'center' }}>
         <BackHeader title="To-dos" />
         <ReorderableList
