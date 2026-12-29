@@ -1,3 +1,4 @@
+import { useQuery } from '@powersync/react';
 import { router } from 'expo-router';
 import { PlusCircle, Settings, Users } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
@@ -89,6 +90,8 @@ export default function AccountHome() {
         </Card>
       ))}
 
+      <ArchivedTrips userId={userId} />
+
       {past.length > 0 ? (
         <>
           <Divider />
@@ -117,6 +120,23 @@ export default function AccountHome() {
         Getaway · Go somewhere. Go together.
       </Text>
     </Screen>
+  );
+}
+
+function ArchivedTrips({ userId }: { userId: string }) {
+  const [open, setOpen] = useState(false);
+  const { data } = useQuery<{ id: string; name: string | null }>(
+    `SELECT t.id, t.name FROM trips t JOIN trip_members m ON m.trip_id = t.id AND m.user_id = ? WHERE t.archived_at IS NOT NULL ORDER BY t.start_date DESC`,
+    [userId],
+  );
+  if (!data.length) return null;
+  return (
+    <View style={{ gap: space.sm }}>
+      <Pressable accessibilityRole="button" onPress={() => setOpen(!open)} hitSlop={8}>
+        <Text tone="muted" variant="label">{open ? 'Hide' : 'Show'} archived getaways ({data.length})</Text>
+      </Pressable>
+      {open ? data.map((t) => <Button key={t.id} title={t.name ?? 'Getaway'} variant="secondary" onPress={() => router.push(`/trip/${t.id}`)} />) : null}
+    </View>
   );
 }
 

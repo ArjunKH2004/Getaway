@@ -297,3 +297,24 @@ incoming SOS opens itself once and records delivery.
   yet*, SMS and 112, then moves to *Sending…* when back online. All PASS.
 - **Not verified here:** real push delivery and the "reaches 3 devices within 10 s" target — needs
   devices, an EAS project id and `EXPO_ACCESS_TOKEN` (`e2e/maestro/06-sos.yaml` written).
+
+## Milestone 7: Memories, recap and trip completion
+
+**Built:** Memories (multi-select photos, re-encoded to ≤2048 px JPEG so EXIF incl. GPS is dropped;
+a memory row is written immediately and the photo goes through the offline upload queue with
+progress/failed states and retry; Wi-Fi-only option; notes; grid by day; owners delete their own,
+organizers any; free plan 100 photos per trip, Trip Pass unlimited). Completed trips show *Settle
+up / Add memories / See recap*. Recap card (dates, destination, top photos, places and activities,
+optional total spent, members) rendered with `react-native-view-shot` at story size 1080×1920 and
+shared via the system sheet (web: downloaded). Archived trips stay readable from Account Home.
+
+**Decisions**
+- `memories.keep_location` exists but photos are always re-encoded without metadata; a "keep the
+  photo's place" opt-in can set `place_name` later. Location is never kept by default.
+- Photos are private: shown through short-lived signed URLs, cached in memory for 50 minutes.
+- The recap video (Trip Pass) is **not built** — it needs a video rendering pipeline; the paywall
+  copy lists it, so either build it or remove it from the pass before launch.
+
+**Tested:** `e2e/web/m7-memories.mjs`: completed Goa trip shows the three actions; a 2400×1600
+photo is added, uploaded to `memories/<trip>/<user>/<id>.jpg` and displayed from a signed URL;
+the recap downloads as a 1080×1920 PNG. PASS. Native share sheet and camera roll picking need a device.
