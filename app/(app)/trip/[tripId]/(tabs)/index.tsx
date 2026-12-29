@@ -1,0 +1,51 @@
+import { useLocalSearchParams } from 'expo-router';
+import { View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useUserId } from '../../../../../src/features/auth/AuthProvider';
+import { PushPrompt } from '../../../../../src/features/notifications/PushPrompt';
+import { PlanBoard } from '../../../../../src/features/plan/PlanBoard';
+import { useMyTripRole, usePlanItems, useTrip, useTripMembers } from '../../../../../src/features/trips/queries';
+import { TripGate } from '../../../../../src/features/trips/TripGate';
+import { TripHeader } from '../../../../../src/features/trips/TripHeader';
+import { WhatsNext } from '../../../../../src/features/trips/WhatsNext';
+import { OfflineBanner, Text, layout, space, useTheme } from '../../../../../src/ui';
+
+export default function PlanTab() {
+  const { tripId } = useLocalSearchParams<{ tripId: string }>();
+  const userId = useUserId();
+  return (
+    <TripGate tripId={tripId} userId={userId}>
+      <PlanTabInner tripId={tripId} userId={userId} />
+    </TripGate>
+  );
+}
+
+function PlanTabInner({ tripId, userId }: { tripId: string; userId: string }) {
+  const { colors } = useTheme();
+  const { trip, stage } = useTrip(tripId);
+  const { data: members } = useTripMembers(tripId);
+  const { data: items } = usePlanItems(tripId);
+  const { isOrganizer } = useMyTripRole(tripId, userId);
+  if (!trip || !stage) return null;
+
+  const header = (
+    <View style={{ gap: space.lg, paddingBottom: space.sm }}>
+      <TripHeader trip={trip} stage={stage} members={members} />
+      <WhatsNext trip={trip} stage={stage} userId={userId} />
+      <PushPrompt userId={userId} reason="We’ll tell you when friends join, add ideas, change the plan or assign you a to-do." />
+      <Text variant="title" accessibilityRole="header" style={{ marginTop: space.sm }}>Plan</Text>
+      {items.length === 0 ? (
+        <Text tone="muted">Nothing planned yet. Add activities to a day, or move agreed ideas into the plan.</Text>
+      ) : null}
+    </View>
+  );
+
+  return (
+    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.background }}>
+      <OfflineBanner />
+      <View style={{ flex: 1, width: '100%', maxWidth: layout.maxWidth, alignSelf: 'center' }}>
+        <PlanBoard trip={trip} items={items} userId={userId} isOrganizer={isOrganizer} header={header} />
+      </View>
+    </SafeAreaView>
+  );
+}

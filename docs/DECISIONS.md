@@ -117,3 +117,46 @@ and lands inside the trip: **3 s automated**, well under the 60 s target.
 
 **Left / known issues:** OAuth needs real Google/Apple credentials to test. Universal/App Links
 need the real domain, Team ID and Play signing fingerprint.
+
+## Milestone 2: Trips, ideas, voting and the plan
+
+**Built:** Create a getaway (place search via the `places-search` edge function with session
+tokens; offline it falls back to free text; date range calendar or "Dates aren't fixed yet";
+auto name; choose who's going). Getaway Home with **Plan · Map · More** tabs, stage-aware
+**What's next?** (planning / upcoming / active / completed actions), trip header, join-this-trip
+state for group members. Ideas (place / food / activity / link / anything, paste a list, thumbs
+up/down with who voted, single agreement rule, organizer approve / not doing / reopen, vote
+deadline + reminders, add to plan on a chosen day). Daily plan (days from dates or Unscheduled,
+time / place / notes, drag to reorder within and across days, accessible Move to day / up / down,
+author-or-organizer edits, sync status per row). To-dos (add, starter suggestions, assign, due
+date, tick, drag reorder). People, trip invite, trip settings (name, dates, travel mode, stage
+override, archive, leave, delete). Push: contextual prompt → consent → Expo token stored in
+`push_tokens`; notification taps open the right screen; server outbox + triggers for member
+joined, idea added (debounced), plan changed (debounced 15 min), to-do assigned, vote closing.
+
+**Decisions**
+- Place photos are proxied by `place-photo` (public, cached) so the Google key never ships.
+  Without a key (local dev) `places-search` serves a small built-in list of destinations.
+- Notifications are queued in a server-only `notification_outbox` by triggers and delivered by
+  `push-send` (Database Webhook on insert + 1-minute cron backstop). Pasting 10 ideas sends one
+  notification; plan edits collapse to one per 15 minutes; pure reorders inside a day don't notify.
+- Creating a trip writes trip + organizer + chosen members in **one** local transaction, so they
+  upload in order (the organizer row must exist before adding others under RLS).
+- Plan / to-do lists render all rows (plans are short) so offline reading and screen readers see
+  every day.
+- Idea cards carry `testID="idea:<title>"` for tests.
+
+**Tested**
+- `npm run test:db`: + notification triggers (actor never notified, debounce, assignee, vote
+  reminders only for non-voters). PASS (4 suites).
+- `npm test`: + plan move maths (within / across days, empty day, Unscheduled, above first header)
+  and paste-a-list parsing. 47 tests PASS.
+- `e2e/web/m2-collab.mjs` (two browser users on the local stack): add idea → other user sees it
+  and votes → organizer approves → add to Day 2 → other user sees the plan change → one user
+  goes **offline**, adds a to-do (shows *Pending*), the other adds one meanwhile → reconnect →
+  both to-dos on both sides, no pending left. PASS.
+- Maestro flow `e2e/maestro/02-idea-vote-plan.yaml` written, not run (needs a device build).
+
+**Left / known issues:** Travel times between stops come with Milestone 4. Drag-and-drop was
+verified through the reorder maths and the accessible move actions; the gesture itself needs a
+device run. Push delivery needs `EXPO_ACCESS_TOKEN`, an EAS project id and a device.

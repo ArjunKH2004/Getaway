@@ -1,0 +1,31 @@
+# Milestone 2: idea → vote → add to plan → reorder. Development build + local stack + seed.
+appId: app.getaway.dev
+---
+- launchApp
+- tapOn: "Munnar.*"
+- tapOn: "More"
+- tapOn: "Ideas and votes"
+- tapOn: "Add an idea"
+- tapOn: "Anything"
+- tapOn:
+    id: "Idea"
+- inputText: "Mattupetty boating"
+- tapOn: "Add idea"
+- assertVisible: "Mattupetty boating"
+- tapOn:
+    text: "Yes, 0 votes.*"
+    index: 0
+- tapOn: "More options for Mattupetty boating"
+- tapOn: "Approve as organizer"
+- tapOn: "Add to plan"
+- tapOn: "Day 2.*"
+- back
+- tapOn: "Plan"
+- assertVisible: "Mattupetty boating"
+# Reorder: long-press the activity and drag it above the first item of Day 2
+- longPressOn: "Mattupetty boating"
+- swipe:
+    from: "Mattupetty boating"
+    direction: UP
+    duration: 800
+- assertVisible: "Mattupetty boating"

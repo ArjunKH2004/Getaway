@@ -10,9 +10,10 @@ export interface CardProps {
   style?: StyleProp<ViewStyle>;
   padded?: boolean;
   tone?: 'surface' | 'sage' | 'blue' | 'accent' | 'sos';
+  testID?: string;
 }
 
-export function Card({ children, onPress, accessibilityLabel, style, padded = true, tone = 'surface' }: CardProps) {
+export function Card({ children, onPress, accessibilityLabel, style, padded = true, tone = 'surface', testID }: CardProps) {
   const { colors } = useTheme();
   const bg = { surface: colors.surface, sage: colors.sageSoft, blue: colors.blueSoft, accent: colors.accentSoft, sos: colors.sosSoft }[tone];
   const base: ViewStyle = {
@@ -23,9 +24,10 @@ export function Card({ children, onPress, accessibilityLabel, style, padded = tr
     padding: padded ? space.gutter : 0,
     overflow: 'hidden',
   };
-  if (!onPress) return <View style={[base, style]}>{children}</View>;
+  if (!onPress) return <View testID={testID} style={[base, style]}>{children}</View>;
   return (
     <Pressable
+      testID={testID}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       onPress={onPress}

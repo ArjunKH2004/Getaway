@@ -16,6 +16,7 @@ streams:
       - SELECT * FROM profile_contacts WHERE id = auth.user_id()
       - SELECT * FROM user_settings WHERE id = auth.user_id()
       - SELECT * FROM consents WHERE user_id = auth.user_id()
+      - SELECT * FROM push_tokens WHERE user_id = auth.user_id()
       - SELECT * FROM purchases WHERE user_id = auth.user_id()
 
   groups:

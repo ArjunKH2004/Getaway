@@ -12,7 +12,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { db } from '../src/db/powersync';
 import { SyncStateProvider } from '../src/db/sync-state';
 import { AuthProvider } from '../src/features/auth/AuthProvider';
-import { ConsentEffects } from '../src/features/auth/ConsentEffects';
+import { AppEffects } from '../src/features/auth/AppEffects';
 import { initMonitoring, Sentry } from '../src/lib/monitoring';
 import { ThemeProvider, useTheme } from '../src/ui';
 
@@ -44,7 +44,7 @@ function RootLayout() {
           <PowerSyncContext.Provider value={db}>
             <SyncStateProvider>
               <AuthProvider>
-                <ConsentEffects />
+                <AppEffects />
                 <Navigator />
               </AuthProvider>
             </SyncStateProvider>

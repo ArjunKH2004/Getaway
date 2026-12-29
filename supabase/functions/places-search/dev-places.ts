@@ -1,0 +1,21 @@
+// Local-development fallback when no Google key is configured.
+export const DEV_PLACES: { placeId: string; name: string; address: string; lat: number; lng: number; photoUrl?: string }[] = [
+  { placeId: 'dev-goa', name: 'Goa', address: 'India', lat: 15.2993, lng: 74.124 },
+  { placeId: 'dev-munnar', name: 'Munnar', address: 'Kerala, India', lat: 10.0889, lng: 77.0595 },
+  { placeId: 'dev-manali', name: 'Manali', address: 'Himachal Pradesh, India', lat: 32.2432, lng: 77.1892 },
+  { placeId: 'dev-rishikesh', name: 'Rishikesh', address: 'Uttarakhand, India', lat: 30.0869, lng: 78.2676 },
+  { placeId: 'dev-coorg', name: 'Coorg', address: 'Karnataka, India', lat: 12.3375, lng: 75.8069 },
+  { placeId: 'dev-gokarna', name: 'Gokarna', address: 'Karnataka, India', lat: 14.55, lng: 74.3188 },
+  { placeId: 'dev-pondicherry', name: 'Pondicherry', address: 'Puducherry, India', lat: 11.9416, lng: 79.8083 },
+  { placeId: 'dev-leh', name: 'Leh', address: 'Ladakh, India', lat: 34.1526, lng: 77.5771 },
+  { placeId: 'dev-udaipur', name: 'Udaipur', address: 'Rajasthan, India', lat: 24.5854, lng: 73.7125 },
+  { placeId: 'dev-shillong', name: 'Shillong', address: 'Meghalaya, India', lat: 25.5788, lng: 91.8933 },
+  { placeId: 'dev-varkala', name: 'Varkala', address: 'Kerala, India', lat: 8.7379, lng: 76.7163 },
+  { placeId: 'dev-hampi', name: 'Hampi', address: 'Karnataka, India', lat: 15.335, lng: 76.46 },
+  { placeId: 'dev-dudhsagar', name: 'Dudhsagar Falls', address: 'Goa, India', lat: 15.3144, lng: 74.3143 },
+  { placeId: 'dev-anjuna', name: 'Anjuna Beach', address: 'Goa, India', lat: 15.5736, lng: 73.7407 },
+  { placeId: 'dev-fort-aguada', name: 'Fort Aguada', address: 'Candolim, Goa, India', lat: 15.4925, lng: 73.7732 },
+  { placeId: 'dev-eravikulam', name: 'Eravikulam National Park', address: 'Munnar, Kerala, India', lat: 10.169, lng: 77.06 },
+  { placeId: 'dev-kolukkumalai', name: 'Kolukkumalai Tea Estate', address: 'Munnar, Kerala, India', lat: 10.073, lng: 77.221 },
+  { placeId: 'dev-mattupetty', name: 'Mattupetty Dam', address: 'Munnar, Kerala, India', lat: 10.1067, lng: 77.1236 },
+];

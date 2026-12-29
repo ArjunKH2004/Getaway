@@ -245,6 +245,8 @@ const purchases = new Table({
   created_at: column.text,
 });
 
+const push_tokens = new Table({ user_id: column.text, token: column.text, platform: column.text, updated_at: column.text });
+
 const consents = new Table({
   user_id: column.text,
   purpose: column.text,
@@ -309,6 +311,7 @@ export const AppSchema = new Schema({
   memories,
   purchases,
   consents,
+  push_tokens,
   sync_failures,
   upload_queue,
   local_kv,
@@ -319,7 +322,7 @@ export type SyncedTable = Exclude<keyof Database, 'sync_failures' | 'upload_queu
 export const SYNCED_TABLES: SyncedTable[] = [
   'profiles', 'profile_contacts', 'user_settings', 'groups', 'group_members', 'trips', 'trip_members', 'invites',
   'ideas', 'votes', 'plan_items', 'todos', 'expenses', 'expense_shares', 'settlements', 'location_shares',
-  'last_locations', 'sos_alerts', 'sos_receipts', 'memories', 'purchases', 'consents',
+  'last_locations', 'sos_alerts', 'sos_receipts', 'memories', 'purchases', 'consents', 'push_tokens',
 ];
 type Row<T extends keyof Database> = Database[T] & { id: string };
 export type Profile = Row<'profiles'>;
