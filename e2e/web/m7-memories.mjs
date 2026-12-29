@@ -24,8 +24,12 @@ await step('completed trip shows Settle up / Add memories / See recap', async ()
 });
 await step('add a photo: re-encoded, uploaded, shown from private storage', async () => {
   await page.goto(`${base}/trip/${GOA}/memories`);
-  const chooser = page.waitForEvent('filechooser');
   await page.getByRole('button', { name: 'Add photos' }).click();
+  // First photo: the photos consent screen (DPDP) comes before the picker.
+  await page.getByText('Adding photos').waitFor();
+  await page.getByText(/removes the location saved inside each photo/).waitFor();
+  const chooser = page.waitForEvent('filechooser');
+  await page.getByRole('button', { name: 'Continue' }).click();
   await (await chooser).setFiles(photo);
   await page.waitForFunction(() => [...document.images].some((i) => i.src.includes('/storage/v1/object/sign/memories/') && i.complete && i.naturalWidth > 0), null, { timeout: 30000 });
   await page.screenshot({ path: `${out}/m7-01-memories.png`, fullPage: true });

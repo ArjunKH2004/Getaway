@@ -11,7 +11,7 @@ import { Button, Card, Checkbox, Screen, Text, space } from '../../src/ui';
 export default function ConfirmAge() {
   const userId = useUserId();
   const { signOut } = useAuth();
-  const { next } = useLocalSearchParams<{ next?: string }>();
+  const { next, updated } = useLocalSearchParams<{ next?: string; updated?: string }>();
   const [adult, setAdult] = useState(false);
   const [terms, setTerms] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -34,7 +34,7 @@ export default function ConfirmAge() {
         </>
       }
     >
-      <Text variant="display" accessibilityRole="header">One quick thing</Text>
+      <Text variant="display" accessibilityRole="header">{updated ? 'We’ve updated our terms' : 'One quick thing'}</Text>
       <Text variant="subtitle" tone="muted">
         Getaway is for people 18 and older for now.
       </Text>

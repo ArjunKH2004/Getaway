@@ -9,6 +9,7 @@ import type { TripMemberRow } from '../trips/queries';
 import { compress, pickPhotos } from '../uploads/photos';
 import { enqueueUpload } from '../uploads/queue';
 import { saveExpense } from './api';
+import { usePhotoConsent } from '../settings/PhotoConsent';
 
 export const CURRENCIES = ['INR', 'USD', 'EUR', 'GBP', 'THB', 'AED', 'SGD', 'NPR', 'LKR'];
 
@@ -44,6 +45,7 @@ export function ExpenseForm({
   const [v, setV] = useState<ExpenseFormValue>(initial);
   const [receipt, setReceipt] = useState<{ uri: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  const photoConsent = usePhotoConsent(userId);
   const set = <K extends keyof ExpenseFormValue>(k: K, val: ExpenseFormValue[K]) => setV((x) => ({ ...x, [k]: val }));
   const amount = parseToPaise(v.amountText);
   const name = (id: string) => members.find((m) => m.user_id === id)?.display_name || 'Member';
@@ -182,12 +184,13 @@ export function ExpenseForm({
           </Row>
         ) : (
           <Row>
-            {Platform.OS !== 'web' ? <Button title="Camera" icon={Camera} size="small" variant="secondary" fullWidth={false} onPress={() => addReceipt(true)} /> : null}
-            <Button title="Photo" icon={ImageIcon} size="small" variant="secondary" fullWidth={false} onPress={() => addReceipt(false)} />
+            {Platform.OS !== 'web' ? <Button title="Camera" icon={Camera} size="small" variant="secondary" fullWidth={false} onPress={() => photoConsent.withConsent(() => void addReceipt(true))} /> : null}
+            <Button title="Photo" icon={ImageIcon} size="small" variant="secondary" fullWidth={false} onPress={() => photoConsent.withConsent(() => void addReceipt(false))} />
           </Row>
         )}
       </View>
 
+      {photoConsent.sheet}
       <Button title={v.id ? 'Save changes' : 'Add expense'} onPress={save} loading={busy} disabled={!amount || !result.shares || !v.description.trim()} />
     </View>
   );

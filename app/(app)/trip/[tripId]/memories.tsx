@@ -10,6 +10,7 @@ import { useUserId } from '../../../../src/features/auth/AuthProvider';
 import { addMemories, addNote, deleteMemory, photoCount } from '../../../../src/features/memories/api';
 import { FREE_LIMITS, usePass } from '../../../../src/features/pass/entitlements';
 import { usePaywall } from '../../../../src/features/pass/usePaywall';
+import { usePhotoConsent } from '../../../../src/features/settings/PhotoConsent';
 import { formatDay } from '../../../../src/features/trips/format';
 import { useMyTripRole, useTrip, useMemberNames } from '../../../../src/features/trips/queries';
 import { todayIn, tripDays } from '../../../../src/features/trips/stage';
@@ -43,6 +44,7 @@ function Memories({ tripId, userId }: { tripId: string; userId: string }) {
   const [note, setNote] = useState(false);
   const [open, setOpen] = useState<Memory | null>(null);
   const paywall = usePaywall(tripId, userId);
+  const photoConsent = usePhotoConsent(userId);
   const days = useMemo(() => (trip ? tripDays(trip) : []), [trip]);
   const jobFor = useMemo(() => new Map(jobs.map((j) => [j.target_id, j])), [jobs]);
   const tile = Math.floor((Math.min(width, layout.maxWidth) - space.gutter * 2 - space.xs * 2) / 3);
@@ -72,7 +74,7 @@ function Memories({ tripId, userId }: { tripId: string; userId: string }) {
       header={<BackHeader title="Memories" />}
       footer={
         <Row>
-          <View style={{ flex: 1 }}><Button title="Add photos" icon={ImagePlus} onPress={add} loading={adding} /></View>
+          <View style={{ flex: 1 }}><Button title="Add photos" icon={ImagePlus} onPress={() => photoConsent.withConsent(add)} loading={adding} /></View>
           <Button title="Note" icon={StickyNote} variant="secondary" fullWidth={false} onPress={() => setNote(true)} />
         </Row>
       }
@@ -105,6 +107,7 @@ function Memories({ tripId, userId }: { tripId: string; userId: string }) {
       ) : null}
       {note ? <NoteSheet tripId={tripId} userId={userId} days={days} onClose={() => setNote(false)} /> : null}
       {paywall.sheet}
+      {photoConsent.sheet}
     </Screen>
   );
 }

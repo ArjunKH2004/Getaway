@@ -1,0 +1,55 @@
+# Milestone 9: the whole journey on a device (development build + local or staging stack).
+# sign up → create group → invite → (web join, see e2e/web/join.mjs) → idea/vote/plan →
+# expenses/settle → share location → test SOS → memories → recap
+appId: app.getaway.dev
+---
+- launchApp:
+    clearState: true
+- tapOn: "Get started"
+- tapOn: "I’m 18 or older"
+- tapOn: "I agree to the.*"
+- tapOn: { id: "Your name" }
+- inputText: "Maestro"
+- tapOn: { id: "Email" }
+- inputRandomEmail
+- tapOn: { id: "Password" }
+- inputText: "getaway-demo"
+- tapOn: "Create account"
+- tapOn: "Get started"
+- tapOn: { id: "Group name" }
+- inputText: "Device Crew"
+- tapOn: "Create group"
+- tapOn: "Copy link"
+- tapOn: "Skip for now"
+- tapOn: "Plan a getaway"
+- tapOn: { id: "Where are you going?" }
+- inputText: "Goa"
+- tapOn: "Goa"
+- tapOn: "Dates aren’t fixed yet"
+- tapOn: "Create getaway"
+- tapOn: "More"
+- tapOn: "Ideas and votes"
+- runFlow: 02-idea-vote-plan.yaml
+- tapOn: "More"
+- tapOn: "Expenses and settle up"
+- tapOn: "Add expense"
+- inputText: "1000"
+- tapOn: { id: "What for?" }
+- inputText: "Dinner"
+- tapOn: "Add expense"
+- assertVisible: "Dinner"
+- back
+- tapOn: "More"
+- tapOn: "Trip settings"
+- tapOn: "Start trip now"
+- back
+- runFlow: 05-live-location.yaml
+- runFlow: 06-sos.yaml
+- tapOn: "More"
+- tapOn: "Memories"
+- tapOn: "Note"
+- inputText: "Best sunset"
+- tapOn: "Save"
+- back
+- tapOn: "Recap"
+- assertVisible: "Share recap"

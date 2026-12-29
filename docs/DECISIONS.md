@@ -345,3 +345,52 @@ wrong secret, constant-time compare). `e2e/web/m8-pass.mjs` with the webhook run
 secret → 401; purchase event → another member's open app unlocks in **0.2 s**; duplicate event
 acknowledged without changes; refund → locked again. PASS. **Not verified:** real store sandbox
 purchases (need App Store / Play products + RevenueCat keys) and live Razorpay test mode.
+
+## Milestone 9: Privacy, settings, polish and store readiness
+
+**Built:** Settings: profile + UPI ID + phone; notifications per type (SOS can be turned off only
+after a warning; stored in `user_settings.notification_prefs`, honoured by `push-send`); privacy
+and permissions (consent per purpose with withdraw: location → stops all sharing and deletes my
+position; photos; notifications → removes this device's push token; analytics toggle); active
+shares with Stop; **Download my data** (`export-data`: JSON of everything about me, with 7-day links
+to my photos and receipts); **Delete my account** (type DELETE → `delete-account`: organized trips and
+groups pass to the longest-standing member or are deleted if empty, my files are removed, the auth
+user is deleted and all rows cascade); Getaway Plus, restore purchases, manage subscription; Terms,
+Privacy Policy and grievance officer (mailto). Photo consent screen before the first photo or
+receipt. Terms are asked again when the notice version changes. Analytics events per the spec list
+(no location or personal data in events), only after consent. `docs/STORE.md`: privacy label, Play
+data safety answers, background-location declaration, purpose strings, review notes. README.
+
+**Decisions / deviations**
+- Data export is a JSON file with photo/receipt links rather than a zip (no zip pipeline in the
+  edge runtime); links expire in 7 days.
+- Deleting an account also deletes expenses the person *paid* (rows reference them); expenses they
+  only *created* move to the payer. Other members' balances change accordingly — worth a product call.
+- Not built: deleting accounts inactive for 3 years (needs a scheduled job + 48 h notice email) and
+  the "nominee" right — both listed in the spec's retention section.
+
+**Tested:** `90_account_deletion_test.sql` (hand-over, solo trip deleted, all personal rows gone).
+`export-data` / `delete-account` run with Deno against the local stack: export returned all sections;
+delete without confirmation refused; delete handed the shared trip and group to Rahul, removed the
+solo trip and the auth user. Dark mode + 360 px width: Home, Plan, Expenses, Settings, Privacy — no
+horizontal overflow, no unlabelled buttons. **Not done here:** the full Maestro run
+(`e2e/maestro/09-full-run.yaml` written), cold-start timing on a mid-range Android phone.
+
+---
+
+## Pre-launch testing checklist (spec Part B) — status
+
+| Check | Status |
+|---|---|
+| Two people (+ browser) plan the same trip; one offline merges cleanly | ✅ web, two browsers (`m2-collab`); ⏳ phones |
+| Non-member can't read any trip data (RLS tests) | ✅ `npm run test:db` (9 suites) |
+| Awkward splits (₹1,000 ÷ 3) add up to the paisa | ✅ unit + `m3-settle` + server `trip_balances()` |
+| UPI hand-off with GPay, PhonePe, Paytm, BHIM; fallbacks | ✅ QR / copy fallback on web; ⏳ Android phone with the four apps |
+| Live location 2 h in background (Android 14+, iOS), stops by itself | ✅ logic + viewer (`m5-live`); ⏳ devices |
+| SOS online reaches all members within 10 s; offline queued + SMS + 112 | ✅ web two-browser flow incl. offline (`m6-sos`); ⏳ real push on devices |
+| Offline maps work in airplane mode | ⏳ device + Mapbox token |
+| Join link opens the app when installed, web page when not | ✅ web join in ~2 s (`join`); ⏳ Universal/App Links need the real domain |
+| Delete account removes everything incl. photos and locations | ✅ SQL test + `delete-account` run |
+| No screen says "emergency service", "rescue" or "guaranteed" | ✅ codebase-wide unit test |
+
+Run all browser flows from a clean seed: `e2e/web/run-all.sh` (see header for prerequisites).

@@ -38,3 +38,33 @@ app is closed, until the time you pick or the end of the trip. Stop any time."
 - Notifications: asked in context ("Get trip updates?") after the first trip is created.
 
 The app works fully with "While Using" only: sharing then continues only while Getaway is open.
+
+## App Store privacy "nutrition label" (draft)
+| Data | Collected | Linked to user | Tracking | Purpose |
+|---|---|---|---|---|
+| Name, email | Yes | Yes | No | App functionality (account) |
+| Precise location | Yes, only while the user shares | Yes | No | App functionality (shared with the user's trip group) |
+| Photos | Yes, only ones the user adds | Yes | No | App functionality (trip memories, receipts) |
+| Financial info (UPI ID) | Optional | Yes | No | App functionality (friends pay you back in their own UPI app) |
+| Phone number | Optional | Yes | No | App functionality (SMS SOS fallback to trip members) |
+| Purchases | Yes | Yes | No | App functionality (Trip Pass / Plus) |
+| Product interaction | Only with consent | Yes | No | Analytics |
+| Crash data | Yes | No | No | App functionality (Sentry, no PII) |
+
+## Google Play data safety (draft answers)
+- Data collected: Personal info (name, email, phone optional), Financial info (UPI ID optional,
+  purchase history), Location (precise, optional, only while sharing), Photos (optional), App
+  activity (analytics with consent), App info and performance (crash logs).
+- Shared with third parties: No (processors only: Supabase, PowerSync, Mapbox, Google Places, Expo,
+  RevenueCat, Razorpay, Sentry, PostHog).
+- Encrypted in transit: Yes. Users can request deletion: Yes (in app: Settings → Delete my account).
+- Location: optional, user-initiated, trip-scoped, auto-ends; background access declared (above).
+
+## Review notes (both stores)
+"Getaway helps groups plan trips together. **SOS** alerts the user's own trip group (push
+notification to people they travel with). It is not a public safety service and does not contact
+anyone outside the group; **112 is one tap away** on the SOS screen and Getaway never calls on the
+user's behalf. **Payments:** Getaway never moves money; "Pay with UPI" opens the user's own UPI app.
+Trip Pass is an in-app purchase that unlocks extra features for the whole trip.
+Demo account: `review@getaway.app` / (set before submission) — it is a member of a trip that is
+in progress so Map, live location and SOS can be tried. A second demo account receives the alerts."

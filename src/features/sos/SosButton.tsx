@@ -62,7 +62,7 @@ export function SosButton({ tripId, userId }: { tripId: string; userId: string }
         <Animated.View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width, backgroundColor: colors.sos }} />
         <View style={{ alignItems: 'center', paddingHorizontal: space.lg }}>
           <Text variant="button" tone="sos" style={{ color: colors.sos }}>SOS · Alert your group</Text>
-          <Text variant="caption" tone="muted">{SOS_COPY.holdHint}</Text>
+          <Text variant="caption" tone="muted" align="center">{SOS_COPY.holdHint}</Text>
         </View>
       </Pressable>
 

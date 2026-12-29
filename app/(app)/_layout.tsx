@@ -11,6 +11,10 @@ export default function AppLayout() {
   const pathname = usePathname();
   const { colors } = useTheme();
   const status = useStatus();
+  const { data: terms } = useQuery<{ n: number }>(
+    `SELECT count(*) AS n FROM consents WHERE user_id = ? AND purpose = 'terms' AND notice_version = ? AND withdrawn_at IS NULL`,
+    [userId ?? '', NOTICE_VERSIONS.terms],
+  );
   const { data: profile } = useQuery<{ is_adult_confirmed: number }>(
     'SELECT is_adult_confirmed FROM profiles WHERE id = ?',
     [userId ?? ''],
@@ -37,6 +41,11 @@ export default function AppLayout() {
   }
   if (p && !p.is_adult_confirmed && pathname !== '/confirm-age') {
     return <Redirect href={{ pathname: '/confirm-age', params: { next: pathname } }} />;
+  }
+  // The terms notice changed since this person agreed: ask again (email sign-ups agreed in the form).
+  const agreedInForm = termsVersion === NOTICE_VERSIONS.terms;
+  if (p && p.is_adult_confirmed && status.hasSynced && (terms[0]?.n ?? 0) === 0 && !agreedInForm && pathname !== '/confirm-age') {
+    return <Redirect href={{ pathname: '/confirm-age', params: { next: pathname, updated: '1' } }} />;
   }
   return <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }} />;
 }
