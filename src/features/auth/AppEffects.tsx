@@ -10,6 +10,7 @@ import { tripStage } from '../trips/stage';
 import { startUploadWorker } from '../uploads/queue';
 import { useAuth } from './AuthProvider';
 import { ConsentEffects } from './ConsentEffects';
+import { IncomingSosWatcher } from '../sos/IncomingSosWatcher';
 
 registerBanner(SharingBar);
 
@@ -36,5 +37,10 @@ export function AppEffects() {
       stopUploads();
     };
   }, [userId]);
-  return <ConsentEffects />;
+  return (
+    <>
+      <ConsentEffects />
+      {userId ? <IncomingSosWatcher userId={userId} /> : null}
+    </>
+  );
 }

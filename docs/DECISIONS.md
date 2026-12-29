@@ -257,3 +257,43 @@ end, freshness labels). `60_location_retention_test.sql` (purge after 24 h, with
 ping updates it to "41% · stopped · just now"; outsider pings are rejected. **Not verified here:**
 the 2-hour background run on 3 phones, battery drain and Android 14 behaviour (needs devices;
 `e2e/maestro/05-live-location.yaml` written).
+
+## Milestone 6: SOS
+
+**Built:** SOS on Plan and Map during an active trip. Press and hold 3 s (fill animation, haptics;
+releasing early cancels) → 5 s "Sending alert to your group… Cancel" window with quick messages
+(Need help / I'm lost / Medical). The alert row is written locally first (GPS fix with a 6 s cap,
+battery, message). `sos-dispatch` sends high-priority pushes (Android "SOS alerts" channel with
+sound; iOS time-sensitive), creates one receipt per other member, records delivery from Expo push
+receipts, broadcasts on `trip:{id}:sos`, and sets `dispatched_at`. Sender status: *Not sent yet: no
+connection* → *Sending…* → *Sent to your group* → *Delivered to N of M* → *Seen by …* (+ "… is on
+the way"). Big **Call 112** (`tel:112`, never automatic) and **Send by SMS** (own SIM, prefilled
+name, coordinates, maps link, battery) to members who shared a phone. Recipient: who, where (map +
+distance from me), battery, time, message; Navigate (Google Maps), Call, "I'm on my way" (notifies the
+sender), Mark resolved (sender or organizer). First-use explainer with the exact wording rules, and
+a clearly labelled **test alert** that only goes to your own phone. While the app is open, an
+incoming SOS opens itself once and records delivery.
+
+**Decisions**
+- "Delivered" = Apple/Google accepted the push (Expo receipt) **or** the recipient's own device
+  recorded it (sync or push) — recipients may set `delivered_at` once on their own receipt only.
+- Dispatch is triggered by the sender's app as soon as the row is uploaded (retries with backoff),
+  plus a 1-minute cron backstop for alerts whose sender went offline right after queuing. If receipts
+  can't be created the alert is *not* marked dispatched, so the status never overstates.
+- Copy lives in `src/features/sos/copy.ts`; a unit test scans `app/` and `src/` for the banned
+  phrases (it caught "not an emergency service" in the Terms draft, now reworded).
+- **Fixed while testing:** a banner appearing mid-hold (going offline) cancelled the hold → larger
+  press-retention area; web online state now comes from the browser's own events; web builds no
+  longer lazy-load route code, so a loaded page (including SOS) keeps working offline.
+
+**Tested**
+- `70_sos_test.sql` (receipts incl. test alerts, delivery once, on-my-way / resolved notifications).
+- `sos.test.ts` (status never claims "sent" before dispatch; delivered → seen → on the way; SMS text;
+  banned wording across the codebase).
+- `e2e/web/m6-sos.mjs` (two browsers + `sos-dispatch` run with Deno against the local stack):
+  explainer on first press; a short press does nothing; Cancel stops it; hold → alert screen with
+  honest status and Call 112 → dispatch → the other member's app opens "Priya needs help / I'm lost"
+  → sender sees "Seen by Arjun" then "Arjun is on the way" → resolved; offline alert shows *Not sent
+  yet*, SMS and 112, then moves to *Sending…* when back online. All PASS.
+- **Not verified here:** real push delivery and the "reaches 3 devices within 10 s" target — needs
+  devices, an EAS project id and `EXPO_ACCESS_TOKEN` (`e2e/maestro/06-sos.yaml` written).

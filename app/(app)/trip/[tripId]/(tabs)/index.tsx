@@ -12,6 +12,7 @@ import { useMyTripRole, usePlanItems, useTrip, useTripMembers } from '../../../.
 import { TripGate } from '../../../../../src/features/trips/TripGate';
 import { TripHeader } from '../../../../../src/features/trips/TripHeader';
 import { WhatsNext } from '../../../../../src/features/trips/WhatsNext';
+import { SosButton } from '../../../../../src/features/sos/SosButton';
 import { Banners, Text, layout, space, useTheme } from '../../../../../src/ui';
 
 export default function PlanTab() {
@@ -37,6 +38,7 @@ function PlanTabInner({ tripId, userId }: { tripId: string; userId: string }) {
   const header = (
     <View style={{ gap: space.lg, paddingBottom: space.sm }}>
       <TripHeader trip={trip} stage={stage} members={members} />
+      {stage === 'active' ? <SosButton tripId={tripId} userId={userId} /> : null}
       <WhatsNext trip={trip} stage={stage} userId={userId} />
       <PushPrompt userId={userId} reason="We’ll tell you when friends join, add ideas, change the plan or assign you a to-do." />
       <Text variant="title" accessibilityRole="header" style={{ marginTop: space.sm }}>Plan</Text>

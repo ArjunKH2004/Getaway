@@ -67,7 +67,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
 export const useAuth = () => useContext(AuthContext);
 
-/** The signed-in user's id; only call inside the (app) group where a session is guaranteed. */
+/** The signed-in user's id; only call inside the (app) group, which always has a session. */
 export function useUserId(): string {
   const { userId } = useAuth();
   if (!userId) throw new Error('useUserId called without a session');

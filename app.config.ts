@@ -60,7 +60,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     bundler: 'metro',
   },
   plugins: [
-    'expo-router',
+    // One web bundle (no per-route lazy chunks) so a loaded page keeps working offline, incl. SOS.
+    ['expo-router', { asyncRoutes: { web: false, default: false } }],
     'expo-dev-client',
     [
       'expo-font',

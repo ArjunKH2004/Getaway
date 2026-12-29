@@ -32,6 +32,11 @@ export function formatDuration(seconds: number): string {
   return r ? `${h} h ${r} min` : `${h} h`;
 }
 
+export function formatDistance(meters: number): string {
+  if (meters < 1000) return `${Math.max(10, Math.round(meters / 10) * 10)} m`;
+  return `${(meters / 1000).toFixed(meters < 10_000 ? 1 : 0)} km`;
+}
+
 /** [[west, south], [east, north]] padded by `padKm`. */
 export type BBox = [[number, number], [number, number]];
 export function bboxOf(points: LatLng[], padKm = 2): BBox | null {

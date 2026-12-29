@@ -1,0 +1,19 @@
+# Milestone 6: online SOS from phone A reaches phones B and C (run B/C with the app open on the trip).
+appId: app.getaway.dev
+---
+- launchApp
+- tapOn: "Munnar.*"
+- longPressOn:
+    text: "SOS · Alert your group"
+- runFlow:
+    when:
+      visible: "SOS alerts your trip group"
+    commands:
+      - tapOn: "Got it"
+      - longPressOn:
+          text: "SOS · Alert your group"
+- assertVisible: "Sending alert to your group…"
+- extendedWaitUntil:
+    visible: "(Sent to your group|Delivered to .*|Seen by .*)"
+    timeout: 15000
+- assertVisible: "Call 112"

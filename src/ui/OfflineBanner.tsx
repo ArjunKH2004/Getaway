@@ -1,18 +1,27 @@
 import NetInfo from '@react-native-community/netinfo';
 import { WifiOff } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 import { useSyncState } from '../db/sync-state';
 import { Text } from './Text';
 import { useTheme } from './theme';
 import { space } from './tokens';
 
 export function useIsOnline(): boolean {
-  const [online, setOnline] = useState(true);
-  useEffect(
-    () => NetInfo.addEventListener((s) => setOnline(s.isConnected !== false && s.isInternetReachable !== false)),
-    [],
-  );
+  const web = Platform.OS === 'web' && typeof window !== 'undefined';
+  const [online, setOnline] = useState(() => (web ? navigator.onLine : true));
+  useEffect(() => {
+    if (!web) return NetInfo.addEventListener((s) => setOnline(s.isConnected !== false && s.isInternetReachable !== false));
+    // Browsers report connectivity directly (NetInfo's cached web state can lag behind).
+    const up = () => setOnline(true);
+    const down = () => setOnline(false);
+    window.addEventListener('online', up);
+    window.addEventListener('offline', down);
+    return () => {
+      window.removeEventListener('online', up);
+      window.removeEventListener('offline', down);
+    };
+  }, [web]);
   return online;
 }
 

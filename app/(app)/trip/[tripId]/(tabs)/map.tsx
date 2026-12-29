@@ -12,6 +12,7 @@ import { usePass } from '../../../../../src/features/pass/entitlements';
 import { PaywallSheet } from '../../../../../src/features/pass/PaywallSheet';
 import { usePlanItems, useTrip } from '../../../../../src/features/trips/queries';
 import { TripGate } from '../../../../../src/features/trips/TripGate';
+import { SosButton } from '../../../../../src/features/sos/SosButton';
 import { Banners, Text, layout, space, useTheme } from '../../../../../src/ui';
 
 export default function MapTab() {
@@ -50,6 +51,7 @@ function MapScreen({ tripId, userId }: { tripId: string; userId: string }) {
           </View>
         ) : null}
         <View style={{ padding: space.gutter, gap: space.lg }}>
+          {stage === 'active' ? <SosButton tripId={tripId} userId={userId} /> : null}
           <LiveLocationPanel trip={trip} stage={stage} userId={userId} members={members} />
           {!native ? <TripMap places={places} members={members} center={center} /> : null}
           <OfflineMaps trip={trip} items={items} passActive={pass.active} onNeedPass={() => setPaywall(true)} />

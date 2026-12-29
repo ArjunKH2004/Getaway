@@ -8,8 +8,8 @@ export const LEGAL = {
     sections: [
       { heading: 'Who can use Getaway', body: 'You must be 18 or older.' },
       {
-        heading: 'SOS alerts your group. It is not an emergency service.',
-        body: 'SOS sends an alert to the people on your trip. It may not work without network, and nobody at Getaway monitors alerts. For emergencies, call 112.',
+        heading: 'SOS alerts your trip group only',
+        body: 'SOS sends an alert to the people on your trip and nobody else. Nobody at Getaway monitors alerts. It may not work without network. For emergencies, call 112.',
       },
       {
         heading: 'Money',

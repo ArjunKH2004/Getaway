@@ -45,7 +45,8 @@ begin
   perform tests.throws(format($s$insert into public.location_shares (trip_id, user_id, ends_at) values (%L, 'aaaaaaaa-0000-4000-8000-000000000001', now() + interval '1 hour')$s$, trip), 'share for someone else');
   -- SOS receipt: B can mark seen but not delivered
   perform tests.assert(tests.affected($s$update public.sos_receipts set seen_at = now() where user_id = auth.uid()$s$) = 1, 'mark seen');
-  perform tests.throws($s$update public.sos_receipts set delivered_at = now() where user_id = auth.uid()$s$, 'fake delivered');
+  -- a recipient can record delivery on their own receipt once (see 70_sos_test), not on someone else's
+  perform tests.assert(tests.affected($s$update public.sos_receipts set delivered_at = now() where user_id <> auth.uid()$s$) = 0, 'mark others delivered');
   -- SOS content can't be altered
   perform tests.assert(tests.affected($s$update public.sos_alerts set resolved_at = now() where id = '88888888-0000-4000-8000-000000000001'$s$) = 0, 'member resolves others sos');
   -- Memories of A can't be deleted by B
