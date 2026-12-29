@@ -13,7 +13,7 @@ import { formatDay } from '../../../../src/features/trips/format';
 import { useIdeas, useMyTripRole, useTrip, useTripMembers, type IdeaRow } from '../../../../src/features/trips/queries';
 import { tripDays } from '../../../../src/features/trips/stage';
 import { TripGate } from '../../../../src/features/trips/TripGate';
-import { BackHeader, Button, Chip, EmptyState, Row, Screen, Sheet, Text, TextField, space } from '../../../../src/ui';
+import { BackHeader, Button, Chip, EmptyState, ListSkeleton, Row, Screen, Sheet, Text, TextField, space } from '../../../../src/ui';
 
 const TYPES: { key: IdeaType; label: string }[] = [
   { key: 'place', label: 'Place' },
@@ -41,7 +41,7 @@ export default function IdeasScreen() {
 
 function Ideas({ tripId, userId }: { tripId: string; userId: string }) {
   const { trip } = useTrip(tripId);
-  const { data: ideas } = useIdeas(tripId, userId);
+  const { data: ideas, isLoading } = useIdeas(tripId, userId);
   const { data: members } = useTripMembers(tripId);
   const { isOrganizer } = useMyTripRole(tripId, userId);
   const [adding, setAdding] = useState(false);
@@ -68,7 +68,9 @@ function Ideas({ tripId, userId }: { tripId: string; userId: string }) {
 
   return (
     <Screen header={<BackHeader title="Ideas" />} footer={<Button title="Add an idea" icon={Plus} onPress={() => setAdding(true)} />}>
-      {ideas.length === 0 ? (
+      {isLoading ? (
+        <ListSkeleton label="Loading ideas" rows={3} />
+      ) : ideas.length === 0 ? (
         <EmptyState
           icon={Lightbulb}
           title="No ideas yet"

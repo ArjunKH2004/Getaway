@@ -440,3 +440,22 @@ Changes
 Kept on purpose: the founder's greeting headline and the photo fading into white on trip cards,
 the tagline "Go somewhere. Go together.", middle-dot meta lines, and the drag handles on plan
 items (drag-to-reorder exists).
+
+## Loading skeletons
+
+`src/ui/Skeleton.tsx`: grey bones in the shape of the screen that is loading, replacing blank
+screens, lone spinners and empty states that flashed before data arrived.
+
+- Where: the app shell while the session restores or the first sync runs on a new phone (Account
+  Home or Getaway Home shape, by the path being opened), Account Home, Getaway Home (TripGate),
+  group home, the join link while the invite is looked up, and the ideas, to-do, expense and
+  memories lists (shown instead of the empty state until the first local read returns).
+- Hidden for the first 150 ms, so fast local reads never flash bones; real waits show them.
+- One shared fade (opacity only, native driver), still when the OS asks to reduce motion.
+- Screen readers hear one "Loading your trips" / "Loading the getaway" / … per screen; the bones
+  themselves are hidden from them.
+- Colour: a `skeleton` token, one step darker than surfaceAlt so bones read on warm white.
+- Kept as spinners: in-button work, place search and Optimize my day (actions in progress, not
+  screens loading). The SOS alert keeps its "Loading the alert…" text.
+- Checked in the browser with sync and invite responses held back 8 s: each skeleton shows, is
+  announced, and gives way to the real screen. All e2e flows pass.

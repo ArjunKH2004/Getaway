@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { useUserId } from '../../../../src/features/auth/AuthProvider';
 import { useGroup, useGroupMembers, useGroupTrips } from '../../../../src/features/groups/queries';
 import { TripCard } from '../../../../src/features/trips/TripCard';
-import { Avatar, BackHeader, Badge, Button, Card, EmptyState, IconButton, Row, Screen, Text, space } from '../../../../src/ui';
+import { Avatar, BackHeader, Badge, Button, Card, EmptyState, IconButton, ListSkeleton, Row, Screen, Text, space } from '../../../../src/ui';
 import { SyncStatus } from '../../../../src/ui/SyncStatus';
 
 export default function GroupHome() {
@@ -18,7 +18,7 @@ export default function GroupHome() {
   if (!group) {
     return (
       <Screen header={<BackHeader />}>
-        {isLoading ? null : <EmptyState title="Group not found" body="You may have left this group, or it hasn’t synced yet." />}
+        {isLoading ? <ListSkeleton label="Loading the group" rows={2} kind="trip" /> : <EmptyState title="Group not found" body="You may have left this group, or it hasn’t synced yet." />}
       </Screen>
     );
   }

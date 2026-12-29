@@ -1,18 +1,17 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { Download, Users } from 'lucide-react-native';
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Linking, Platform, View } from 'react-native';
+import { Linking, Platform, View } from 'react-native';
 import { useAuth } from '../../src/features/auth/AuthProvider';
 import { OAuthButtons } from '../../src/features/auth/OAuthButtons';
 import { analytics } from '../../src/lib/analytics';
 import { formatDateRange } from '../../src/features/trips/format';
 import { acceptInvite, fetchInvitePreview, isAdultConfirmed, waitForMembership, type InvitePreview } from '../../src/features/invites/join';
-import { Button, Card, EmptyState, LogoWordmark, Screen, Text, space, useTheme } from '../../src/ui';
+import { Button, Card, EmptyState, InviteSkeleton, LogoWordmark, Screen, Text, space } from '../../src/ui';
 
 export default function Join() {
   const { code } = useLocalSearchParams<{ code: string }>();
   const { session, userId, loading: authLoading } = useAuth();
-  const { colors } = useTheme();
   const [preview, setPreview] = useState<InvitePreview | null | undefined>(undefined);
   const [error, setError] = useState<string | null>(null);
   const [joining, setJoining] = useState(false);
@@ -47,10 +46,8 @@ export default function Join() {
 
   if (preview === undefined && !error) {
     return (
-      <Screen scroll={false}>
-        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-          <ActivityIndicator color={colors.accent} accessibilityLabel="Loading invite" />
-        </View>
+      <Screen>
+        <InviteSkeleton />
       </Screen>
     );
   }

@@ -10,7 +10,7 @@ import { formatDay } from '../../../../../src/features/trips/format';
 import { useTrip, useTripMembers } from '../../../../../src/features/trips/queries';
 import { TripGate } from '../../../../../src/features/trips/TripGate';
 import { formatMoney, personSummary } from '../../../../../src/lib/money';
-import { BackHeader, Badge, Button, Card, EmptyState, Row, Screen, SyncStatus, Text, space, useTheme } from '../../../../../src/ui';
+import { BackHeader, Badge, Button, Card, EmptyState, ListSkeleton, Row, Screen, SyncStatus, Text, space, useTheme } from '../../../../../src/ui';
 
 export default function ExpensesScreen() {
   const { tripId } = useLocalSearchParams<{ tripId: string }>();
@@ -142,7 +142,9 @@ function Expenses({ tripId, userId }: { tripId: string; userId: string }) {
       ) : null}
 
       <Text variant="title" accessibilityRole="header">Expenses</Text>
-      {money.expenses.length === 0 ? (
+      {money.isLoading ? (
+        <ListSkeleton label="Loading expenses" rows={3} />
+      ) : money.expenses.length === 0 ? (
         <EmptyState icon={Receipt} title="No expenses yet" body="Add what you spend. There’s no daily limit, and it works offline." />
       ) : (
         byDay.map(([day, list]) => {

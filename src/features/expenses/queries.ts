@@ -8,7 +8,7 @@ export interface ExpenseRow extends Expense {
 }
 
 export function useTripMoney(tripId: string) {
-  const { data: expenses } = useQuery<ExpenseRow>(
+  const { data: expenses, isLoading } = useQuery<ExpenseRow>(
     `SELECT e.*, p.display_name AS payer_name FROM expenses e LEFT JOIN profiles p ON p.id = e.paid_by
       WHERE e.trip_id = ? ORDER BY e.spent_on DESC, e.created_at DESC`,
     [tripId],
@@ -33,8 +33,8 @@ export function useTripMoney(tripId: string) {
     } catch {
       payments = [];
     }
-    return { expenses, shares, settlements, balances, payments, invalidExpenseIds, plainExpenses: exp, plainShares: sh };
-  }, [expenses, shares, settlements]);
+    return { isLoading, expenses, shares, settlements, balances, payments, invalidExpenseIds, plainExpenses: exp, plainShares: sh };
+  }, [isLoading, expenses, shares, settlements]);
 }
 
 export type TripMoney = ReturnType<typeof useTripMoney>;

@@ -10,7 +10,7 @@ import { addTodo, deleteTodo, editTodo, reorderTodo, STARTER_TODOS, toggleTodo }
 import { useMyTripRole, useTodos, useTripMembers, type TodoRow } from '../../../../src/features/trips/queries';
 import { TripGate } from '../../../../src/features/trips/TripGate';
 import { keyForIndex, sortByKey } from '../../../../src/lib/order';
-import { BackHeader, Button, Chip, EmptyState, Banners, Row, Sheet, SyncStatus, Text, TextField, layout, space, useTheme } from '../../../../src/ui';
+import { BackHeader, Banners, Button, Chip, EmptyState, ListSkeleton, Row, Sheet, SyncStatus, Text, TextField, layout, space, useTheme } from '../../../../src/ui';
 
 export default function TodosScreen() {
   const { tripId } = useLocalSearchParams<{ tripId: string }>();
@@ -24,7 +24,7 @@ export default function TodosScreen() {
 
 function Todos({ tripId, userId }: { tripId: string; userId: string }) {
   const { colors } = useTheme();
-  const { data } = useTodos(tripId);
+  const { data, isLoading } = useTodos(tripId);
   const { data: members } = useTripMembers(tripId);
   const { isOrganizer } = useMyTripRole(tripId, userId);
   const [text, setText] = useState('');
@@ -54,7 +54,7 @@ function Todos({ tripId, userId }: { tripId: string; userId: string }) {
           </Row>
         </View>
       ) : null}
-      {todos.length === 0 ? <EmptyState icon={CheckSquare} title="Nothing to do yet" body="Add the jobs that need doing before you go, and who’s doing them." /> : null}
+      {isLoading ? <ListSkeleton label="Loading to-dos" rows={4} kind="icon" /> : todos.length === 0 ? <EmptyState icon={CheckSquare} title="Nothing to do yet" body="Add the jobs that need doing before you go, and who’s doing them." /> : null}
     </View>
   );
 

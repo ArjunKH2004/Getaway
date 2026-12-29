@@ -1,8 +1,7 @@
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
-import { ActivityIndicator, View } from 'react-native';
 import { insert } from '../../db/mutations';
-import { BackHeader, Button, Card, EmptyState, Screen, Text, space, useTheme } from '../../ui';
+import { BackHeader, Button, Card, EmptyState, Screen, Text, TripSkeleton, space } from '../../ui';
 import { useMyTripRole, useTrip } from './queries';
 import { formatDateRange } from './format';
 
@@ -10,12 +9,11 @@ import { formatDateRange } from './format';
 export function TripGate({ tripId, userId, children }: { tripId: string; userId: string; children: ReactNode }) {
   const { trip, isLoading } = useTrip(tripId);
   const { isMember } = useMyTripRole(tripId, userId);
-  const { colors } = useTheme();
   if (!trip) {
     return (
       <Screen header={<BackHeader />}>
         {isLoading ? (
-          <View style={{ paddingTop: space.xxl }}><ActivityIndicator color={colors.accent} /></View>
+          <TripSkeleton />
         ) : (
           <EmptyState title="Getaway not found" body="It may have been deleted, or you were removed from it." action={<Button title="Go home" variant="secondary" onPress={() => router.replace('/')} />} />
         )}

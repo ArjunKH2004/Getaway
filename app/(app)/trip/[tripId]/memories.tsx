@@ -18,7 +18,7 @@ import { TripGate } from '../../../../src/features/trips/TripGate';
 import { pickPhotos } from '../../../../src/features/uploads/photos';
 import { MAX_ATTEMPTS, retryUpload } from '../../../../src/features/uploads/queue';
 import { useSignedUrl } from '../../../../src/features/uploads/useSignedUrl';
-import { BackHeader, Button, Checkbox, Chip, EmptyState, Row, Screen, Sheet, Text, TextField, layout, space, useTheme } from '../../../../src/ui';
+import { BackHeader, Button, Checkbox, Chip, EmptyState, ListSkeleton, Row, Screen, Sheet, Text, TextField, layout, space, useTheme } from '../../../../src/ui';
 
 export default function MemoriesScreen() {
   const { tripId } = useLocalSearchParams<{ tripId: string }>();
@@ -36,7 +36,7 @@ function Memories({ tripId, userId }: { tripId: string; userId: string }) {
   const { isOrganizer } = useMyTripRole(tripId, userId);
   const names = useMemberNames(tripId);
   const pass = usePass(tripId, userId);
-  const { data: memories } = useQuery<Memory>('SELECT * FROM memories WHERE trip_id = ? ORDER BY day, created_at', [tripId]);
+  const { data: memories, isLoading } = useQuery<Memory>('SELECT * FROM memories WHERE trip_id = ? ORDER BY day, created_at', [tripId]);
   const { data: jobs } = useQuery<UploadJob>("SELECT * FROM upload_queue WHERE target_table = 'memories'");
   const { data: settings } = useQuery<{ wifi_only_uploads: number }>('SELECT wifi_only_uploads FROM user_settings WHERE id = ?', [userId]);
   const wifiOnly = !!settings[0]?.wifi_only_uploads;
@@ -79,7 +79,9 @@ function Memories({ tripId, userId }: { tripId: string; userId: string }) {
         </Row>
       }
     >
-      {memories.length === 0 ? (
+      {isLoading ? (
+        <ListSkeleton label="Loading memories" rows={2} kind="grid" />
+      ) : memories.length === 0 ? (
         <EmptyState icon={Images} title="No memories yet" body="Add photos and notes from the trip. Only people on this trip can see them, and photo locations are removed." />
       ) : null}
       {groups.map(([day, list]) => (

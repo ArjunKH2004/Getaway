@@ -41,6 +41,7 @@ export interface ColorScheme {
   sos: string;
   sosSoft: string;
   textOnSos: string;
+  skeleton: string; // loading bones: one step darker than surfaceAlt so they read on warm white and on cards
   success: string;
   overlay: string;
 }
@@ -64,6 +65,7 @@ export const light: ColorScheme = {
   sos: palette.sosRed,
   sosSoft: '#F6DEDC',
   textOnSos: palette.white,
+  skeleton: '#E6E2DA',
   success: '#4F7A4A',
   overlay: 'rgba(17,17,17,0.45)',
 };
@@ -88,6 +90,7 @@ export const dark: ColorScheme = {
   sos: '#E0605A', // stays clearly red on dark
   sosSoft: '#3D2322',
   textOnSos: palette.ink,
+  skeleton: '#2C2B28',
   success: '#7FAF78',
   overlay: 'rgba(0,0,0,0.6)',
 };

@@ -8,7 +8,7 @@ import { useMyGroups, useMyTrips, useProfile } from '../../src/features/groups/q
 import { greeting } from '../../src/features/trips/format';
 import { tripStage } from '../../src/features/trips/stage';
 import { TripCard } from '../../src/features/trips/TripCard';
-import { Avatar, Button, Card, Divider, EmptyState, LogoWordmark, Row, Screen, Sheet, Text, space, useTheme } from '../../src/ui';
+import { Avatar, Button, Card, Divider, EmptyState, HomeSkeleton, LogoWordmark, Row, Screen, Sheet, Text, space, useTheme } from '../../src/ui';
 
 export default function AccountHome() {
   const userId = useUserId();
@@ -34,7 +34,15 @@ export default function AccountHome() {
     else setChooseGroup(true);
   };
 
-  if (!isLoading && trips.length === 0 && groups.length === 0) {
+  if (isLoading) {
+    return (
+      <Screen>
+        <HomeSkeleton />
+      </Screen>
+    );
+  }
+
+  if (trips.length === 0 && groups.length === 0) {
     return (
       <Screen>
         <Header name={me?.display_name} avatar={me?.avatar_url} />
