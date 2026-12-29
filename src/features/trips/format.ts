@@ -26,9 +26,9 @@ export function tripMeta(trip: TripDates, memberCount: number): string {
 
 export function greeting(name: string | null | undefined, now = new Date()): string {
   const h = now.getHours();
-  const part = h < 5 ? 'Evening' : h < 12 ? 'Morning' : h < 17 ? 'Afternoon' : 'Evening';
+  const part = h < 5 ? 'evening' : h < 12 ? 'morning' : h < 17 ? 'afternoon' : 'evening';
   const first = (name ?? '').trim().split(/\s+/)[0];
-  return first ? `Good ${part} ${first}!` : `Good ${part}!`;
+  return first ? `Good ${part}, ${first}` : `Good ${part}`;
 }
 
 /** "Goa" → "Goa Getaway" (editable). */

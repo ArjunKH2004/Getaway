@@ -21,7 +21,7 @@ await page.getByRole('button', { name: 'I already have an account' }).click();
 await page.getByRole('textbox', { name: 'Email' }).fill('arjun@demo.getaway.app');
 await page.getByRole('textbox', { name: 'Password' }).fill('getaway-demo');
 await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-await page.getByText(/Good (Morning|Afternoon|Evening) Arjun!/).waitFor({ timeout: 30000 });
+await page.getByText(/Good (morning|afternoon|evening), Arjun/).waitFor({ timeout: 30000 });
 await page.getByText('Munnar').first().waitFor({ timeout: 30000 });
 await page.screenshot({ path: `${out}/02-account-home.png`, fullPage: true });
 

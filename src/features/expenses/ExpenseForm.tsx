@@ -114,7 +114,7 @@ export function ExpenseForm({
           onChangeText={(t) => set('amountText', t)}
           keyboardType="decimal-pad"
           placeholder="0"
-          style={{ fontSize: 28, fontFamily: fonts.semibold, minHeight: 64 }}
+          style={{ fontSize: 28, fontFamily: fonts.medium, fontVariant: ['tabular-nums'], minHeight: 64 }}
           autoFocus={!v.id}
         />
         <Row gap={space.sm} style={{ flexWrap: 'wrap' }}>

@@ -408,3 +408,35 @@ Run all browser flows from a clean seed: `e2e/web/run-all.sh` (see header for pr
   about 20% more room. Checked at 360 px on Welcome, Home, Plan, Ideas, To-dos, Expenses, New expense
   and Settings: no overflow.
 - Inter (and `@expo-google-fonts/inter`) is removed.
+
+## Design refinement pass (after Milestone 9)
+
+Method: [Unslop](https://github.com/heydamir/unslop) by Damir Sokolovsky (CC BY 4.0) in polish
+mode, because the founder's brand already exists; Anthropic's `frontend-design` skill for
+restraint and copy; Vercel's `react-native-skills` rules for implementation checks; Ponytail
+(smallest change: tokens first, no new components); and an Elephant-Goldfish-style fresh-context
+review of the clickable prototype, whose findings carried over here.
+
+Direction
+- Product: a group of friends plans one trip, splits its costs over UPI and keeps each other safe.
+- Character: warm, exact, a bit sunny.
+- World: hill-station mornings, ridgelines, the sun over the hills from the logo.
+- Moments: the trip card art and the settle-up amount.
+- Signature: the logo's orange sun dot, used only for "next up" and "you" on the map.
+
+Changes
+- Orange split in two. `accent` #B45332 carries text (white on it 5.0:1; on warm white 4.5:1);
+  `sun` #CB6541, the logo colour, is for marks with no text. White on #CB6541 is only 3.8:1.
+- Dark mode: ink text on the orange (5.8:1) instead of white (3.3:1).
+- SOS red #C94A45 → #B8403B, so SOS text on warm white reaches 5.0:1 (was 4.2:1).
+- Weights: hierarchy from size. Display 600; title, heading, strong body, buttons, amounts 500.
+  Amounts use tabular figures.
+- A debt is shown in ink, not SOS red: red stays reserved for safety.
+- Map: only "you" wears the sun ring; other members are ink, stale members grey.
+- Trip cards without a photo: two ridgelines and the sun, tinted per trip, instead of a faded logo.
+- Copy: "Good morning, Arjun" (sentence case, no exclamation mark).
+- Expenses: one primary action per screen; "Add expense" is secondary, "Settle up" is primary.
+
+Kept on purpose: the founder's greeting headline and the photo fading into white on trip cards,
+the tagline "Go somewhere. Go together.", middle-dot meta lines, and the drag handles on plan
+items (drag-to-reorder exists).

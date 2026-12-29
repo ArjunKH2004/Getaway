@@ -18,7 +18,7 @@ async function signIn(email) {
   await page.getByRole('textbox', { name: 'Email' }).fill(email);
   await page.getByRole('textbox', { name: 'Password' }).fill('getaway-demo');
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-  await page.getByText(/Good (Morning|Afternoon|Evening)/).waitFor({ timeout: 30000 });
+  await page.getByText(/Good (morning|afternoon|evening)/).waitFor({ timeout: 30000 });
   return { ctx, page };
 }
 const step = async (name, fn) => {

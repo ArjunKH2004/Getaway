@@ -51,7 +51,7 @@ function Expenses({ tripId, userId }: { tripId: string; userId: string }) {
   return (
     <Screen
       header={<BackHeader title="Expenses" />}
-      footer={<Button title="Add expense" icon={Plus} onPress={() => router.push(`/trip/${tripId}/expenses/new`)} />}
+      footer={<Button title="Add expense" variant="secondary" icon={Plus} onPress={() => router.push(`/trip/${tripId}/expenses/new`)} />}
     >
       {currencies.map((cur) => {
         const s = personSummary(userId, cur, money.plainExpenses, money.plainShares, money.balances);
@@ -63,7 +63,7 @@ function Expenses({ tripId, userId }: { tripId: string; userId: string }) {
               <Stat label="Your share" value={formatMoney(s.share, cur)} />
             </Row>
             <View style={{ height: 1, backgroundColor: colors.border }} />
-            {s.owes > 0 ? <Text variant="heading" tone="sos">You owe {formatMoney(s.owes, cur)}</Text> : null}
+            {s.owes > 0 ? <Text variant="heading">You owe {formatMoney(s.owes, cur)}</Text> : null}
             {s.owed > 0 ? <Text variant="heading" style={{ color: colors.success }}>You’re owed {formatMoney(s.owed, cur)}</Text> : null}
             {s.owes === 0 && s.owed === 0 ? <Text variant="heading">You’re all square</Text> : null}
           </Card>

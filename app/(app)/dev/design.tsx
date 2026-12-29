@@ -26,7 +26,7 @@ export default function DesignSystem() {
         {(['background', 'surface', 'accent', 'accentSoft', 'sage', 'sageSoft', 'blue', 'blueSoft', 'sos', 'border', 'textMuted'] as const).map((k) => (
           <View key={k} style={{ alignItems: 'center', gap: 2 }}>
             <View style={{ width: 44, height: 44, borderRadius: 8, backgroundColor: colors[k], borderWidth: 1, borderColor: colors.border }} />
-            <Text variant="caption" style={{ fontSize: 10 }}>{k}</Text>
+            <Text variant="caption" style={{ fontSize: 11 }}>{k}</Text>
           </View>
         ))}
       </Row>

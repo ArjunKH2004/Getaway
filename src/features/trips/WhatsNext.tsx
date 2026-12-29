@@ -99,9 +99,12 @@ export function WhatsNext({ trip, stage, userId }: { trip: Trip; stage: TripStag
             backgroundColor: pressed ? colors.surfaceAlt : 'transparent',
           })}
         >
-          <a.icon size={22} color={i === 0 ? colors.accent : colors.text} />
+          <a.icon size={22} color={colors.text} />
           <View style={{ flex: 1 }}>
-            <Text variant="bodyStrong">{a.title}</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+              <Text variant="bodyStrong">{a.title}</Text>
+              {i === 0 ? <View accessibilityLabel="Next up" style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: colors.sun }} /> : null}
+            </View>
             {a.detail ? <Text variant="caption" tone="muted">{a.detail}</Text> : null}
           </View>
           <ChevronRight size={18} color={colors.textMuted} />

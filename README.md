@@ -17,6 +17,8 @@ Web SDK) · Mapbox · Google Places · Expo push · RevenueCat + Razorpay · Sen
 npm install
 cp .env.example .env            # then fill keys (see docs/DEPLOY.md)
 npx supabase start && npx supabase db reset
+psql postgresql://postgres:postgres@127.0.0.1:54322/postgres -c "create database powersync_storage"
+cp powersync/.env.example powersync/.env
 docker compose -f powersync/docker-compose.yaml up -d
 npx expo run:android            # development build (not Expo Go)
 ```

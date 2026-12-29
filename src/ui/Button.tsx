@@ -33,7 +33,7 @@ export function Button({
     primary: { bg: colors.accent, fg: colors.textOnAccent, border: colors.accent },
     secondary: { bg: colors.surface, fg: colors.text, border: colors.border },
     ghost: { bg: 'transparent', fg: colors.text, border: 'transparent' },
-    danger: { bg: colors.sos, fg: colors.textOnAccent, border: colors.sos },
+    danger: { bg: colors.sos, fg: colors.textOnSos, border: colors.sos },
   }[variant];
   const isDisabled = disabled || loading;
   const height = size === 'large' ? layout.buttonHeight : layout.touch;

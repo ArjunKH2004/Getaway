@@ -16,7 +16,7 @@ await page.goto(`${base}/sign-in`);
 await page.getByRole('textbox', { name: 'Email' }).fill('arjun@demo.getaway.app');
 await page.getByRole('textbox', { name: 'Password' }).fill('getaway-demo');
 await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-await page.getByText(/Good (Morning|Afternoon|Evening)/).waitFor({ timeout: 30000 });
+await page.getByText(/Good (morning|afternoon|evening)/).waitFor({ timeout: 30000 });
 
 await step('completed trip shows Settle up / Add memories / See recap', async () => {
   await page.goto(`${base}/trip/${GOA}`);

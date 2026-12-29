@@ -12,3 +12,4 @@ supabase/.temp/
 public/@powersync/
 
 powersync/.env
+deno.lock

@@ -1,7 +1,8 @@
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { View } from 'react-native';
-import { Card, LogoMark, Text, fonts, space, useTheme } from '../../ui';
+import Svg, { Circle, Path } from 'react-native-svg';
+import { Card, Text, fonts, useTheme, type ColorScheme, space } from '../../ui';
 import { formatDateRange, tripMeta } from './format';
 import type { TripDates } from './stage';
 
@@ -32,11 +33,7 @@ export function TripCard({ trip, groupName, memberCount, onPress }: TripCardProp
         {trip.cover_photo_url ? (
           <Image source={{ uri: trip.cover_photo_url }} style={{ flex: 1 }} contentFit="cover" transition={200} />
         ) : (
-          <View style={{ flex: 1, backgroundColor: colors.sageSoft, alignItems: 'flex-end', justifyContent: 'center', paddingRight: space.xl }}>
-            <View style={{ opacity: 0.35 }}>
-              <LogoMark size={88} color={colors.sage} />
-            </View>
-          </View>
+          <RidgeArt seed={trip.id} colors={colors} />
         )}
         <LinearGradient
           colors={[colors.surface, `${colors.surface}00`]}
@@ -52,5 +49,24 @@ export function TripCard({ trip, groupName, memberCount, onPress }: TripCardProp
         <Text variant="label" style={{ fontFamily: fonts.regular }} numberOfLines={1}>{meta}</Text>
       </View>
     </Card>
+  );
+}
+
+/** No cover photo yet: two ridgelines and the logo's sun, tinted per trip so cards tell apart. */
+function RidgeArt({ seed, colors }: { seed: string; colors: ColorScheme }) {
+  const tints = [
+    { sky: colors.sageSoft, far: colors.sage, near: colors.sage },
+    { sky: colors.accentSoft, far: colors.accent, near: colors.accent },
+    { sky: colors.blueSoft, far: colors.blue, near: colors.blue },
+  ];
+  const t = tints[(seed.charCodeAt(0) + seed.charCodeAt(seed.length - 1)) % tints.length]!;
+  return (
+    <View style={{ flex: 1, backgroundColor: t.sky }}>
+      <Svg width="100%" height="100%" viewBox="0 0 200 168" preserveAspectRatio="xMaxYMax slice">
+        <Path d="M0 148 L58 94 Q66 87 74 94 L102 118 L130 92 Q138 85 146 92 L200 140 L200 168 L0 168 Z" fill={t.far} opacity={0.35} />
+        <Path d="M30 168 L80 122 Q88 115 96 122 L146 168 Z" fill={t.near} opacity={0.7} />
+        <Circle cx={140} cy={56} r={9} fill={colors.sun} />
+      </Svg>
+    </View>
   );
 }

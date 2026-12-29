@@ -71,7 +71,7 @@ export function TripMap({ places, members = [], center, showMe = false }: { plac
               onTouchEnd={() => setMember(m)}
               style={{ alignItems: 'center', opacity: m.stale ? 0.5 : 1 }}
             >
-              <Avatar name={m.name} uri={m.avatarUrl} size={36} ring={m.stale ? colors.divider : m.isMe ? colors.blue : colors.accent} />
+              <Avatar name={m.name} uri={m.avatarUrl} size={36} ring={m.stale ? colors.divider : m.isMe ? colors.sun : colors.text} />
               <View style={{ backgroundColor: colors.surface, borderRadius: 8, paddingHorizontal: 6, marginTop: 2 }}>
                 <Text variant="caption" style={{ fontSize: 11 }}>{m.isMe ? 'You' : m.name.split(' ')[0]}</Text>
               </View>
