@@ -9,3 +9,6 @@ android/
 *.log
 .DS_Store
 supabase/.temp/
+public/@powersync/
+
+powersync/.env

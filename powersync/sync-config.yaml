@@ -1,0 +1,58 @@
+# PowerSync Sync Streams: a device downloads ONLY data for the groups and trips its user belongs to.
+# Deploy with the PowerSync dashboard or CLI. Mirrors the RLS rules in supabase/migrations.
+config:
+  edition: 3
+
+with:
+  my_trips: SELECT trip_id FROM trip_members WHERE user_id = auth.user_id()
+  my_groups: SELECT group_id FROM group_members WHERE user_id = auth.user_id()
+
+streams:
+  # Everything the user can see across all their groups and trips, available offline at once.
+  me:
+    auto_subscribe: true
+    queries:
+      - SELECT * FROM profiles WHERE id = auth.user_id()
+      - SELECT * FROM profile_contacts WHERE id = auth.user_id()
+      - SELECT * FROM user_settings WHERE id = auth.user_id()
+      - SELECT * FROM consents WHERE user_id = auth.user_id()
+      - SELECT * FROM purchases WHERE user_id = auth.user_id()
+
+  groups:
+    auto_subscribe: true
+    queries:
+      - SELECT * FROM groups WHERE id IN my_groups
+      - SELECT * FROM group_members WHERE group_id IN my_groups
+      # Groups of trips the user joined as a guest (name only is shown)
+      - SELECT * FROM groups WHERE id IN (SELECT group_id FROM trips WHERE id IN my_trips)
+      # Trip cards for every trip in the user's groups (they may join them)
+      - SELECT * FROM trips WHERE group_id IN my_groups
+      - SELECT * FROM trip_members WHERE trip_id IN (SELECT id FROM trips WHERE group_id IN my_groups)
+      # Co-members' public profiles
+      - SELECT * FROM profiles WHERE id IN (SELECT user_id FROM group_members WHERE group_id IN my_groups)
+
+  trips:
+    auto_subscribe: true
+    queries:
+      - SELECT * FROM trips WHERE id IN my_trips
+      - SELECT * FROM trip_members WHERE trip_id IN my_trips
+      - SELECT * FROM profiles WHERE id IN (SELECT user_id FROM trip_members WHERE trip_id IN my_trips)
+      - SELECT * FROM profile_contacts WHERE id IN (SELECT user_id FROM trip_members WHERE trip_id IN my_trips)
+      - SELECT * FROM invites WHERE trip_id IN my_trips
+      - SELECT * FROM ideas WHERE trip_id IN my_trips
+      - SELECT * FROM votes WHERE trip_id IN my_trips
+      - SELECT * FROM plan_items WHERE trip_id IN my_trips
+      - SELECT * FROM todos WHERE trip_id IN my_trips
+      - SELECT * FROM expenses WHERE trip_id IN my_trips
+      - SELECT * FROM expense_shares WHERE trip_id IN my_trips
+      - SELECT * FROM settlements WHERE trip_id IN my_trips
+      - SELECT * FROM location_shares WHERE trip_id IN my_trips
+      - SELECT * FROM last_locations WHERE trip_id IN my_trips
+      - SELECT * FROM sos_alerts WHERE trip_id IN my_trips
+      - SELECT * FROM sos_receipts WHERE trip_id IN my_trips
+      - SELECT * FROM memories WHERE trip_id IN my_trips
+      - SELECT * FROM purchases WHERE trip_id IN my_trips
+
+  group_invites:
+    auto_subscribe: true
+    query: SELECT * FROM invites WHERE group_id IN my_groups

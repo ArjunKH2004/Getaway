@@ -1,0 +1,5 @@
+public/@powersync
+node_modules
+.expo
+dist
+supabase/.temp

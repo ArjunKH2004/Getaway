@@ -1,0 +1,10 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["TEAMID.app.getaway"],
+        "components": [{ "/": "/join/*", "comment": "Trip and group invite links" }]
+      }
+    ]
+  }
+}

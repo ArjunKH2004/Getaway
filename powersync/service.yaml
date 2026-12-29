@@ -1,0 +1,19 @@
+# Self-hosted PowerSync service for LOCAL development (docker compose in this folder).
+# In production use PowerSync Cloud connected to the Supabase project (Mumbai region).
+replication:
+  connections:
+    - type: postgresql
+      uri: !env PS_DATA_SOURCE_URI
+      sslmode: disable
+storage:
+  type: postgresql
+  uri: !env PS_STORAGE_URI
+  sslmode: disable
+port: 8080
+sync_config:
+  path: sync-config.yaml
+client_auth:
+  # Supabase Auth signs user JWTs with asymmetric keys (ES256): verify via the project's JWKS.
+  # (Legacy HS256 projects can use `supabase: true` + `supabase_jwt_secret` instead.)
+  jwks_uri: !env PS_JWKS_URI
+  audience: ['authenticated']

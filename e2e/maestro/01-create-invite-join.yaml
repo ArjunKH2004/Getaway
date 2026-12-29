@@ -1,0 +1,29 @@
+# Milestone 1: create group → invite → join (run against a development build + local stack).
+# maestro test e2e/maestro/01-create-invite-join.yaml
+appId: app.getaway.dev
+env:
+  EMAIL: arjun@demo.getaway.app
+  PASSWORD: getaway-demo
+---
+- launchApp:
+    clearState: true
+- tapOn: "I already have an account"
+- tapOn:
+    id: "Email"
+- inputText: ${EMAIL}
+- tapOn:
+    id: "Password"
+- inputText: ${PASSWORD}
+- tapOn: "Sign in"
+- assertVisible: "Good .* Arjun!"
+- tapOn: "New group"
+- tapOn: "Group name"
+- inputText: "Maestro Crew"
+- tapOn: "Create group"
+- assertVisible: "Invite your people"
+- assertVisible: "Share to WhatsApp or anywhere"
+- tapOn: "Copy link"
+- assertVisible: "Copied"
+- tapOn: "Skip for now"
+- assertVisible: "Maestro Crew"
+# Joining as a second user is covered on the web by e2e/web/join.mjs (no install needed).

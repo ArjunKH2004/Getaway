@@ -35,3 +35,85 @@ Per CLAUDE.md, these override the generic tokens where they differ.
 3. Spec says Account Home shows Travel Groups + active + recent trips; the screen shows trips only
    (group name on each card). Assumed: follow the screen, with groups reachable from each card / a later section.
 4. Destination photos: source for trip card images (Google Places photos via the edge function, or a placeholder set)?
+
+---
+
+## Milestone 0: Foundation
+
+**Plan:** Expo SDK 58 app (Router, TS strict, dev client), Supabase schema + RLS + SQL tests,
+PowerSync schema/connector/sync streams, `src/ui` design system, money + ordering libs with tests, seed.
+
+**Decisions**
+- **Every table has a client-generated `id uuid` primary key** (PowerSync requires one `id`).
+  Natural keys are unique constraints. Rows with a natural key (votes, expense shares,
+  last_locations, sos_receipts, push tokens) use **deterministic uuidv5 ids**
+  (`src/lib/uuid.ts` `ids.*` = SQL `public.natural_id()`, test-pinned) so two devices writing the
+  same logical row upsert instead of colliding.
+- **UPI ID and phone live in `profile_contacts`**, visible only to people who share a *trip*
+  (spec: "private to trip members"). `profiles` (name, avatar) is visible to group/trip co-members.
+- **`user_settings`** table added for notification preferences (spec 9.11) — one row per user.
+- **Trip stage is computed** from dates + `stage_override` (`src/features/trips/stage.ts` mirrors
+  SQL `public.trip_stage()`); not stored, so it never goes stale.
+- **Idea "agreed" is computed** from votes by one function (`src/features/ideas/agreement.ts`);
+  `ideas.status` stores only organizer decisions (agreed/rejected). "Planned" = a plan item links it.
+- **Column-level rules via triggers**: members may reorder/move anyone's plan items and tick
+  to-dos, but only the author/organizer edits content; only organizers approve ideas; settlement
+  state machine (payer marks paid, receiver confirms); SOS alerts can only be resolved;
+  `trips.pass_active` / `profiles.plus_active` can only be written by the server.
+- `public.is_service()` = service-role JWT or a direct DB session with no JWT claims
+  (migrations, cron). API requests always carry claims, so clients can never satisfy it.
+- **Joining goes through `accept_invite()`** (security definer). A *trip* invite makes the person a
+  trip guest (not a group member); a *group* invite adds them to the group. 18+ is enforced there.
+- **Authoritative balances** in SQL `trip_balances()`; expenses whose shares don't sum exactly are
+  excluded and listed by `trip_expense_problems()`. Settlements count once marked *paid*.
+- **Failed uploads**: the connector records fatal (4xx-class Postgres/PostgREST) errors in a local
+  `sync_failures` table and completes the transaction — never retries forever. UI shows
+  *Not saved · Retry*; retry re-applies the change locally; discard drops it (server copy wins).
+  Pending = row id present in `ps_crud`.
+- **Web uses the PowerSync Web SDK** (same queries as native) via `src/db/powersync.ts` /
+  `powersync.native.ts` platform files and a Metro resolver; worker files copied to `public/`.
+- **Web output is `single` (SPA)** so nothing renders PowerSync on a server; hosts rewrite to index.html.
+- **Local RLS tests run on plain Postgres** (`supabase/tests/run.sh`) with a tiny Supabase auth shim,
+  so they run in CI without Docker. They also run fine against `supabase start`.
+- **Supabase Auth now signs JWTs with ES256**; PowerSync verifies via `jwks_uri`.
+- Icons: `lucide-react-native` (outline, matches the reference's plus-in-circle).
+- **Colors**: logo orange `#CB6541` and warm white `#F7F4F0` (founder files win over spec hex).
+
+**Built & tested**
+- `npm run test:db`: 3 SQL suites — non-member can't select/insert/update/delete any trip data
+  (every table), anon gets nothing but `invite_preview`, member/organizer rules, triggers, invites,
+  balances. PASS.
+- `npm test`: 39 unit tests (exact paise splits incl. ₹1,000 ÷ 3, 4 people × 10 mixed expenses,
+  debt simplification, formatting/parsing, fractional ordering, uuidv4/v5 incl. RFC vector and
+  SQL parity, UPI URI encoding, trip stage, voting rule). PASS.
+- `tsc --noEmit`, `expo lint`: clean. Web export builds.
+- Local stack verified: `supabase start` + seed, PowerSync service replicates and serves the
+  correct buckets to a signed-in user; web app signs in and renders synced data.
+
+**Not verified here:** native development builds (needs EAS / Xcode / Android SDK and devices).
+
+## Milestone 1: Accounts, groups and the web join link
+
+**Built:** Welcome, sign-up (name/email/password + 18+ + terms, email verification), sign-in,
+forgot/reset password, Google/Apple via Supabase OAuth (PKCE), post-OAuth age gate
+(`/confirm-age`), "Who do you travel with?" (create group / join with code), invite links
+(copy, system share with WhatsApp-friendly text, offline-created links show "works once online"),
+`/join/[code]` on web and native (preview via public RPC → sign up/in → join → wait for first
+sync → land on the trip), Account Home (matches the reference), Travel Group Home, AASA /
+assetlinks templates, `+native-intent` handler, `docs/DEPLOY.md`.
+
+**Decisions**
+- Account Home follows the reference (trip cards first), then "Getaways in your groups" (trips
+  you can join), "Your travel groups", and "Past getaways" (my reading of the repeated section).
+- Trip cards with no photo show a pale-sage panel with the mark; photos come with Milestone 2.
+- The `next` return path is remembered by the auth screens (layout params were unreliable at the
+  moment the session appears — found by the web join test).
+- Join page checks 18+ on the server before joining (local DB may not have synced yet).
+
+**Tested:** `e2e/web/join.mjs` — a new person opens `/join/<code>` on a 360px browser, signs up
+and lands inside the trip: **3 s automated**, well under the 60 s target.
+`e2e/web/smoke.mjs` — sign in and Account Home with synced data. Maestro flow written
+(`e2e/maestro/01-create-invite-join.yaml`), not run (needs a device build).
+
+**Left / known issues:** OAuth needs real Google/Apple credentials to test. Universal/App Links
+need the real domain, Team ID and Play signing fingerprint.

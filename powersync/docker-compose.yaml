@@ -1,0 +1,15 @@
+# Local PowerSync against the local Supabase stack (`supabase start`).
+# 1. supabase start   2. cp .env.example powersync/.env and fill in   3. docker compose -f powersync/docker-compose.yaml up
+services:
+  powersync:
+    image: journeyapps/powersync-service:latest
+    command: ['start', '-r', 'unified']
+    env_file: .env
+    environment:
+      POWERSYNC_CONFIG_PATH: /config/service.yaml
+    volumes:
+      - ./:/config
+    ports:
+      - '8080:8080'
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
